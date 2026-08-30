@@ -1,0 +1,33 @@
+{
+  "_meta": {
+    "title": "Lo Shu (洛書) magic square - grid layout and the reading of present / missing / repeated digits",
+    "epistemic_tag": "FACT (the placement) / INTERPRETATION (the reading)",
+    "source": "loshu_grid_method",
+    "method": "Take every digit of the date of birth (and, if the user opts in, of the name). Zeros have no cell and are skipped. Each remaining digit is tallied into its fixed cell. Every row, column and diagonal of the square sums to 15.",
+    "reading_convention": "Digits present are qualities carried; digits missing are areas the tradition reads as undeveloped; digits repeated are read as strongly held. The sources are explicit that this is a reflective system, not a prediction of fixed fate.",
+    "zeros_note": "Zeros are skipped entirely - the Lo Shu square has no cell for 0."
+  },
+  "grid": [
+    [4, 9, 2],
+    [3, 5, 7],
+    [8, 1, 6]
+  ],
+  "magic_constant": 15,
+  "cells": {
+    "1": { "position": "bottom-centre", "theme": "Career and self-expression (Water)", "missing_reading": "The tradition reads an absent 1 as difficulty putting the self and its aims into words.", "source": "loshu_grid_method" },
+    "2": { "position": "top-right", "theme": "Sensitivity, intuition and partnership (Earth)", "missing_reading": "An absent 2 is read as reduced sensitivity to the mood of others.", "source": "loshu_grid_method" },
+    "3": { "position": "middle-left", "theme": "Thought, memory and imagination (Wood)", "missing_reading": "An absent 3 is read as reliance on the practical over the imaginative.", "source": "loshu_grid_method" },
+    "4": { "position": "top-left", "theme": "Order, discipline and method (Wood)", "missing_reading": "An absent 4 is read as discipline and orderliness not coming easily.", "source": "loshu_grid_method" },
+    "5": { "position": "centre", "theme": "Balance, will and the emotional centre (Earth)", "missing_reading": "An absent 5 is read as a centre that has to be built deliberately rather than one that is given.", "source": "loshu_grid_method" },
+    "6": { "position": "bottom-right", "theme": "Home, creativity and responsibility (Metal)", "missing_reading": "An absent 6 is read as a weaker pull toward domestic and creative anchoring.", "source": "loshu_grid_method" },
+    "7": { "position": "middle-right", "theme": "Loss, learning through experience (Metal)", "missing_reading": "An absent 7 is read by the tradition as a lighter burden of hard lessons.", "source": "loshu_grid_method" },
+    "8": { "position": "bottom-left", "theme": "Method, order in action, practical detail (Earth)", "missing_reading": "An absent 8 is read as detail work needing conscious attention.", "source": "loshu_grid_method" },
+    "9": { "position": "top-centre", "theme": "Ambition, intelligence and drive (Fire)", "missing_reading": "An absent 9 is read as ambition needing external prompting.", "source": "loshu_grid_method" }
+  },
+  "repetition_reading": {
+    "1": "Repeated digits are read as an intensified, strongly held expression of that cell theme.",
+    "note": "The consulted source states the general rule for repetition rather than a distinct text per count. This tool therefore reports the count and the general rule, and does not print a per-count interpretation it cannot source.",
+    "source": "loshu_grid_method"
+  },
+  "arrows_note": "Some practitioners read completed rows, columns and diagonals as 'arrows of strength' and empty ones as 'arrows of weakness'. The consulted source describes the practice but this build does not carry a sourced text for each of the eight lines, so the tool reports which lines are complete or empty as a FACT and prints 'no sourced interpretation available' for the reading."
+}

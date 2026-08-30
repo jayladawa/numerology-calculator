@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-System Numerology Business-Name Analyzer</title>
+<meta name="description" content="A deterministic numerology calculator for business names across the Chaldean, Pythagorean, Vedic and Chinese systems, with every meaning sourced and every calculation shown.">
+<link rel="stylesheet" href="ui/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='25' x='4' font-size='24'>%23</text></svg>">
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <div>
+      <h1>Numerology Business-Name Analyzer</h1>
+      <p class="sub">Chaldean · Pythagorean · Vedic (Ank Jyotish) · Chinese — calculator, not oracle</p>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn small" id="themeToggle" type="button" aria-label="Switch colour theme">Dark</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="tabs" role="tablist">
+    <button class="tab" id="tabBtnGeneric" role="tab" aria-selected="true" aria-controls="tabGeneric" type="button">1 · Generic name check</button>
+    <button class="tab" id="tabBtnPersonal" role="tab" aria-selected="false" aria-controls="tabPersonal" type="button">2 · Personalised check</button>
+  </div>
+
+  <!-- ------------------------------------------------------ TAB 1 -->
+  <section id="tabGeneric" role="tabpanel" aria-labelledby="tabBtnGeneric">
+    <div class="card">
+      <h2>Check a business name</h2>
+      <p class="hint">No personal data is used or needed here. This tab reports how the name itself stands in each system.</p>
+      <form id="genericForm" autocomplete="off">
+        <label class="field">
+          <span class="lbl">Business name</span>
+          <input type="text" id="genericName" placeholder="e.g. Origin Ventures Pvt Ltd" required>
+        </label>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="genericSuffix"> Include legal suffix (Pvt Ltd, Inc, LLP …)</label>
+          <label class="check">
+            <span>Y is treated as</span>
+            <select id="genericY" style="width:auto">
+              <option value="contextual">a vowel when no vowel stands beside it (default)</option>
+              <option value="always_consonant">always a consonant</option>
+              <option value="always_vowel">always a vowel</option>
+            </select>
+          </label>
+        </div>
+        <p style="margin-top:16px"><button class="btn primary" type="submit">Analyse name</button></p>
+      </form>
+    </div>
+    <div id="genericResult"></div>
+  </section>
+
+  <!-- ------------------------------------------------------ TAB 2 -->
+  <section id="tabPersonal" role="tabpanel" aria-labelledby="tabBtnPersonal" hidden>
+    <div class="card">
+      <h2>Check a business name against its owners</h2>
+      <p class="hint">
+        Add one card per owner. Each person's name takes part only if you switch it on.
+        Read the input-applicability matrix below first: several of these fields are not used by most of the systems,
+        and this tool says so instead of pretending otherwise.
+      </p>
+      <form id="personalForm" autocomplete="off">
+        <label class="field">
+          <span class="lbl">Business name</span>
+          <input type="text" id="personalName" placeholder="e.g. Origin Ventures Pvt Ltd" required>
+        </label>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="personalSuffix"> Include legal suffix</label>
+        </div>
+
+        <div class="subhead">People</div>
+        <div id="peopleList"></div>
+        <p><button class="btn" type="button" id="addPerson">+ Add person</button></p>
+
+        <p style="margin-top:16px"><button class="btn primary" type="submit">Analyse for these owners</button></p>
+      </form>
+    </div>
+    <div id="personalResult"></div>
+  </section>
+
+  <!-- --------------------------------------------- applicability matrix -->
+  <div class="card" id="matrixCard">
+    <h2>Which inputs each system actually uses</h2>
+    <p class="hint">
+      This matrix is the tool's contract with you. Where a cell says a system does not use an input,
+      that system's result panel prints the same statement rather than quietly ignoring what you typed.
+    </p>
+    <div id="matrixHere"></div>
+  </div>
+
+  <div class="card">
+    <h2>Sources</h2>
+    <p class="hint">Every meaning shown anywhere in this tool comes from one of these, and says which.</p>
+    <div id="sourcesHere"></div>
+  </div>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>
+      Numerology is a traditional interpretive system, not an empirically validated science.
+      This tool reports calculations and sourced traditional meanings; it does not assert factual predictions.
+    </p>
+    <p class="hint">
+      Every number here is arithmetic on a fixed letter table. Every meaning is looked up in a static, cited knowledge base
+      that ships with the page. Nothing is generated at runtime, and the page makes no network requests once it has loaded.
+    </p>
+  </div>
+</footer>
+
+<template id="personTpl">
+  <div class="person" data-person>
+    <header>
+      <h4>Person <span data-index>1</span></h4>
+      <div class="spacer"></div>
+      <button class="btn small danger" type="button" data-remove>Remove</button>
+    </header>
+    <div class="row">
+      <label class="field"><span class="lbl">Name</span><input type="text" data-f="name" placeholder="Full name"></label>
+      <label class="field"><span class="lbl">Date of birth</span><input type="date" data-f="dob"></label>
+    </div>
+    <div class="row">
+      <label class="field"><span class="lbl">Time of birth <em>(Chinese hour pillar only)</em></span><input type="time" data-f="time"></label>
+      <label class="field"><span class="lbl">Place of birth <em>(text only — not geocoded)</em></span><input type="text" data-f="place" placeholder="City, country"></label>
+    </div>
+    <div class="row">
+      <label class="field"><span class="lbl">Gender <em>(Kua number only)</em></span>
+        <select data-f="gender">
+          <option value="">not supplied — Kua will not be computed</option>
+          <option value="female">female</option>
+          <option value="male">male</option>
+        </select>
+      </label>
+      <label class="field"><span class="lbl">Longitude <em>(optional, for true solar time)</em></span><input type="number" step="0.01" min="-180" max="180" data-f="longitude" placeholder="e.g. 72.87"></label>
+      <label class="field"><span class="lbl">UTC offset in minutes <em>(optional)</em></span><input type="number" step="15" data-f="utcOffsetMinutes" placeholder="e.g. 330"></label>
+    </div>
+    <div class="checks">
+      <label class="check"><input type="checkbox" data-f="includeName"> Include this person's name in the analysis</label>
+    </div>
+  </div>
+</template>
+
+<script type="module" src="ui/app.js"></script>
+</body>
+</html>

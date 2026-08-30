@@ -1,0 +1,61 @@
+{
+  "_meta": {
+    "system": "pythagorean",
+    "title": "Pythagorean (Western) letter -> value table",
+    "source": "jordan_romance_in_your_name",
+    "epistemic_tag": "TRADITION",
+    "rules": {
+      "digits_in_name": "Arabic digits contribute their face value. Implementation convention, disclosed in the UI whenever it fires.",
+      "unmappable": "Any character with no entry here is skipped and the skip is disclosed."
+    }
+  },
+  "letters": {
+    "A": 1, "J": 1, "S": 1,
+    "B": 2, "K": 2, "T": 2,
+    "C": 3, "L": 3, "U": 3,
+    "D": 4, "M": 4, "V": 4,
+    "E": 5, "N": 5, "W": 5,
+    "F": 6, "O": 6, "X": 6,
+    "G": 7, "P": 7, "Y": 7,
+    "H": 8, "Q": 8, "Z": 8,
+    "I": 9, "R": 9
+  },
+  "vowels": {
+    "always_vowel": ["A", "E", "I", "O", "U"],
+    "always_consonant_note": "W is treated as a consonant in every mode of this tool. Some sources treat W as a vowel in diphthongs; that variant is not implemented and the tool does not claim it.",
+    "y_rules": {
+      "default": "contextual",
+      "contextual": {
+        "label": "Y is a vowel when no A/E/I/O/U stands immediately beside it",
+        "definition": "Y counts as a vowel if neither the character before it nor the character after it (within the same run of letters) is one of A, E, I, O, U. Otherwise Y is a consonant.",
+        "note": "This is a deterministic approximation of the sourced rule 'Y is a vowel when it supplies the vowel sound of its syllable' (Decoz/Goodwin). Syllabification of an arbitrary invented brand name is not decidable without a pronunciation dictionary, so the tool states the mechanical rule it actually applies.",
+        "source": "decoz_goodwin_modern_pythagorean",
+        "epistemic_tag": "INTERPRETATION (method-dependent)"
+      },
+      "always_consonant": {
+        "label": "Y is always a consonant",
+        "source": "jordan_romance_in_your_name",
+        "epistemic_tag": "TRADITION"
+      },
+      "always_vowel": {
+        "label": "Y is always a vowel",
+        "source": "campbell_your_days_are_numbered",
+        "epistemic_tag": "TRADITION"
+      }
+    }
+  },
+  "reduction": {
+    "single": "Reduce by repeatedly summing digits.",
+    "master_numbers": [11, 22, 33],
+    "master_note": "If an intermediate total is 11, 22 or 33 the reduction STOPS there and the result is reported as 11/2, 22/4 or 33/6.",
+    "source": "decoz_goodwin_modern_pythagorean"
+  },
+  "life_path": {
+    "method": "period_sum",
+    "definition": "Reduce month, day and year separately (preserving masters at each step), then sum the three results and reduce again (preserving masters).",
+    "source": "decoz_goodwin_modern_pythagorean",
+    "epistemic_tag": "TRADITION",
+    "contested": true,
+    "contested_note": "An older, simpler method sums every digit of the full date at once. The two methods can disagree. This tool reports the period-sum method and also shows the all-digits total for comparison."
+  }
+}

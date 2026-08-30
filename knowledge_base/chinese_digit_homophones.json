@@ -1,0 +1,51 @@
+{
+  "_meta": {
+    "title": "Chinese digit homophone readings, Mandarin and Cantonese recorded separately",
+    "epistemic_tag": "TRADITION (the homophony) / INTERPRETATION (the auspiciousness)",
+    "note": "Mandarin and Cantonese do not agree. 4 is strongly avoided in Cantonese because it is near-homophonous with death; 8 is auspicious in both but for different phonetic reasons. Each reading below names the language it belongs to. Nothing is merged into a single verdict.",
+    "sources": ["wikipedia_chinese_numerology", "studycli_chinese_numerology"],
+    "classification_values": ["favourable", "neutral", "mixed", "unfavourable"]
+  },
+  "digits": {
+    "0": {
+      "mandarin": { "character": "零 líng", "homophone": "良 liáng - good", "classification": "favourable", "source": "wikipedia_chinese_numerology" },
+      "cantonese": { "character": "零 ling4", "homophone": null, "classification": "unrated", "note": "No distinct Cantonese reading recorded in the consulted sources.", "source": "wikipedia_chinese_numerology" }
+    },
+    "1": {
+      "mandarin": { "character": "一 yī", "homophone": "first place, or solitude", "classification": "neutral", "note": "The sources describe 1 as neither auspicious nor inauspicious.", "source": "wikipedia_chinese_numerology" },
+      "cantonese": { "character": "一 jat1", "homophone": "first place, or solitude", "classification": "neutral", "source": "wikipedia_chinese_numerology" }
+    },
+    "2": {
+      "mandarin": { "character": "二 èr", "homophone": "good things come in pairs (好事成雙)", "classification": "favourable", "source": "studycli_chinese_numerology" },
+      "cantonese": { "character": "二 ji6", "homophone": "易 - easy; 亮 - bright", "classification": "favourable", "source": "wikipedia_chinese_numerology" }
+    },
+    "3": {
+      "mandarin": { "character": "三 sān", "homophone": "生 shēng - life, birth; but also 散 sàn - to split, to part", "classification": "mixed", "source": "wikipedia_chinese_numerology" },
+      "cantonese": { "character": "三 saam1", "homophone": "生 saang1 - life, birth", "classification": "favourable", "source": "wikipedia_chinese_numerology" }
+    },
+    "4": {
+      "mandarin": { "character": "四 sì", "homophone": "死 sǐ - death (near-homophone, tones differ)", "classification": "unfavourable", "source": "wikipedia_chinese_numerology" },
+      "cantonese": { "character": "四 sei3", "homophone": "死 sei2 - death (very close)", "classification": "unfavourable", "note": "The avoidance is strongest in Cantonese-speaking regions, where floor and phone numbers containing 4 are routinely skipped.", "source": "wikipedia_chinese_numerology" }
+    },
+    "5": {
+      "mandarin": { "character": "五 wǔ", "homophone": "吾 wú - me, self; associated with the five elements and historically with the Emperor", "classification": "neutral", "note": "Sources also record 5 as unlucky in some compounds (無 - nothing, not).", "source": "wikipedia_chinese_numerology" },
+      "cantonese": { "character": "五 ng5", "homophone": "唔 m4 - not", "classification": "mixed", "source": "studycli_chinese_numerology" }
+    },
+    "6": {
+      "mandarin": { "character": "六 liù", "homophone": "溜 liū / 流 liú - smooth, flowing; 六六大順 - everything goes smoothly", "classification": "favourable", "note": "Regarded as good for business specifically.", "source": "wikipedia_chinese_numerology" },
+      "cantonese": { "character": "六 luk6", "homophone": "祿 luk6 - prosperity, an official salary", "classification": "favourable", "source": "wikipedia_chinese_numerology" }
+    },
+    "7": {
+      "mandarin": { "character": "七 qī", "homophone": "齊 qí - together, even; 起 qǐ - to arise. Also 欺 qī - to deceive, and the seventh month is the ghost month.", "classification": "mixed", "source": "wikipedia_chinese_numerology" },
+      "cantonese": { "character": "七 cat1", "homophone": "Regarded as mixed; the ghost-month association carries over.", "classification": "mixed", "source": "wikipedia_chinese_numerology" }
+    },
+    "8": {
+      "mandarin": { "character": "八 bā", "homophone": "發 fā - to prosper, 發財 fācái - to get rich", "classification": "favourable", "note": "The strongest money association in the set.", "source": "wikipedia_chinese_numerology" },
+      "cantonese": { "character": "八 baat3", "homophone": "發 faat3 - to prosper", "classification": "favourable", "source": "wikipedia_chinese_numerology" }
+    },
+    "9": {
+      "mandarin": { "character": "九 jiǔ", "homophone": "久 jiǔ - long-lasting (exact homophone); historically the imperial number", "classification": "favourable", "source": "wikipedia_chinese_numerology" },
+      "cantonese": { "character": "九 gau2", "homophone": "久 gau2 - long-lasting", "classification": "favourable", "source": "wikipedia_chinese_numerology" }
+    }
+  }
+}

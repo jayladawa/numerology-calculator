@@ -1,0 +1,132 @@
+{
+  "_meta": {
+    "description": "Master citation list. Every knowledge_base record carries a `source` field whose value is a key in this file.",
+    "verified_on": "2026-08-30",
+    "note": "URL-bearing entries were fetched and read during the build research phase. Book-only entries cite the printed work; where an online page was used to verify the book's content, the page is listed as `verified_against`."
+  },
+  "cheiro_book_of_numbers": {
+    "author": "Cheiro (William John Warner, 'Count Louis Hamon')",
+    "title": "Cheiro's Book of Numbers",
+    "year": 1926,
+    "note": "Canonical source for the Chaldean letter table and the compound-number meanings 10-52 (chapter on compound numbers).",
+    "verified_against": [
+      "https://bostjanlovrat.com/2024/08/21/classical-cheiros-descriptions-of-compound-numbers/",
+      "https://www.astroccult.net/compoundnumbers.html"
+    ]
+  },
+  "cheiro_planetary_attribution": {
+    "author": "Cheiro (William John Warner)",
+    "title": "Cheiro's Book of Numbers / Cheiro's Numerology (Western planetary attribution of 1-9)",
+    "year": 1926,
+    "note": "Cheiro's Western attribution assigns 4=Uranus and 7=Neptune. The Indian/Vedic convention assigns 4=Rahu and 7=Ketu. Both are recorded; the divergence is flagged as contested.",
+    "verified_against": [
+      "https://livingincycles.blog/2020/01/21/investigating-correspondences-between-numerology-and-astrology-part-2-introducing-cheiros-numerology-system-chaldean/",
+      "https://instaastro.com/blog/everything-about-the-cheiro-numerology-chart/"
+    ]
+  },
+  "sepharial_kabala_of_numbers": {
+    "author": "Sepharial (Walter Gorn Old)",
+    "title": "The Kabala of Numbers",
+    "year": 1913,
+    "note": "Secondary Chaldean/Kabalistic source. Cited where a record is corroborated by Sepharial's treatment of number symbolism."
+  },
+  "johari_numerology": {
+    "author": "Harish Johari",
+    "title": "Numerology: With Tantra, Ayurveda, and Astrology",
+    "year": 1990,
+    "note": "Bridges the Chaldean letter table with Vedic planetary rulership; source for the Indian 1-9 planetary rulership convention (4=Rahu, 7=Ketu)."
+  },
+  "dwivedi_practicals_of_numerology": {
+    "author": "Bhojraj Dwivedi",
+    "title": "Practicals of Numerology",
+    "note": "Indian Ank Jyotish source for Mulank / Bhagyank definitions and the use of planetary friendship in number compatibility."
+  },
+  "jordan_romance_in_your_name": {
+    "author": "Juno Jordan",
+    "title": "Numerology: The Romance in Your Name",
+    "year": 1965,
+    "note": "Canonical Pythagorean (Western) A=1..I=9 letter table and the Expression / Soul Urge / Personality triad."
+  },
+  "campbell_your_days_are_numbered": {
+    "author": "Florence Campbell",
+    "title": "Your Days Are Numbered",
+    "year": 1931,
+    "note": "Early systematisation of the Pythagorean single-digit and master-number meanings."
+  },
+  "decoz_goodwin_modern_pythagorean": {
+    "author": "Hans Decoz; Matthew Oliver Goodwin",
+    "title": "Modern systematisation of Pythagorean numerology (Expression, Soul Urge, Personality, Life Path; master numbers 11/22/33)",
+    "note": "Source for the master-number preservation rule and the period-by-period Life Path reduction method.",
+    "verified_against": ["https://www.worldnumerology.com/numerology-single-digit-numbers/"]
+  },
+  "vedicmarga_naisargik_maitri": {
+    "title": "Planetary Relationship Vedic Astrology - Friends & Enemies (naisargik maitri table)",
+    "url": "https://vedicmarga.com/friend-enemy-neutral-planets/",
+    "fetched": "2026-08-30",
+    "note": "Complete natural friend/neutral/enemy table for the seven grahas plus Rahu and Ketu. Used as the PRIMARY basis for number-to-number relations, because it states the planetary reason for each relation."
+  },
+  "webastrologers_friend_enemy": {
+    "title": "Friendship Charts - Friends And Enemy Numbers In Numerology",
+    "url": "https://www.webastrologers.com/Numerology/articles/numerology-friend-enemy/",
+    "fetched": "2026-08-30",
+    "note": "Alternate number-relationship table. Differs from the naisargik-derived table in several cells; recorded so disagreements can be shown as contested."
+  },
+  "numerologyinsights_friend_enemy": {
+    "title": "Neutral and Enemy number of Numerology",
+    "url": "https://numerologyinsightsblog.wordpress.com/2020/08/01/neutral-and-enemy-number-of-numerology/",
+    "fetched": "2026-08-30",
+    "note": "Second alternate number-relationship table. Differs from both of the above in several cells."
+  },
+  "wikipedia_chinese_numerology": {
+    "title": "Chinese numerology (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Chinese_numerology",
+    "fetched": "2026-08-30",
+    "note": "Digit homophone readings, with Mandarin and Cantonese distinguished."
+  },
+  "studycli_chinese_numerology": {
+    "title": "Chinese Numerology: The Meaning Behind Lucky and Unlucky Numbers",
+    "url": "https://studycli.org/chinese-culture/chinese-numerology/",
+    "fetched": "2026-08-30",
+    "note": "Corroborating source for digit auspiciousness and the Cantonese/Mandarin split."
+  },
+  "rokuyo_seimei_handan_81": {
+    "title": "Seimei handan - 81 number fortune reference chart",
+    "url": "https://rokuyo.org/reference/superstitions/081.html",
+    "fetched": "2026-08-30",
+    "note": "Full 1-81 auspiciousness ratings (大吉 / 吉 / 半凶 / 凶 / 大凶) in the Kumazaki Kenou (熊﨑健翁) seimei-handan lineage. This chart supplies the RATING for every number 1-81. It does not supply per-number descriptive text."
+  },
+  "kumazaki_81_system": {
+    "author": "Kumazaki Kenou (熊﨑健翁)",
+    "title": "Five Grids Profiling / 五格剖象 (81-number name-stroke system)",
+    "year": 1918,
+    "note": "Origin of the 81-number system, later popularised in China as 熊崎氏姓名学. Element rule: grid numbers ending 1-2 Wood, 3-4 Fire, 5-6 Earth, 7-8 Metal, 9-0 Water.",
+    "verified_against": [
+      "https://baike.baidu.com/en/item/Total%20Strokes%20Numerology/1525892",
+      "https://grokipedia.com/page/81_Numerology"
+    ]
+  },
+  "grokipedia_81_numerology": {
+    "title": "81 Numerology",
+    "url": "https://grokipedia.com/page/81_Numerology",
+    "fetched": "2026-08-30",
+    "note": "Source for the four-category naming (大吉 fully auspicious / 半吉 half-auspicious / 半凶 half-ominous / 凶 inauspicious) and for the small number of per-number descriptions recorded here. Its rating for 19 (半凶) disagrees with the rokuyo chart (凶); recorded as contested."
+  },
+  "wofs_kua_number": {
+    "title": "How to Calculate Your Kua Number (World of Feng Shui)",
+    "url": "https://www.wofs.com/how-to-calculate-your-kua-number/",
+    "fetched": "2026-08-30",
+    "note": "Kua / Eight Mansions formula including the pre-2000 and 2000-onward variants, the gender split, the no-Kua-5 substitution, and the East/West group directions."
+  },
+  "astroccult_kua": {
+    "title": "Method to Calculate Feng Shui KUA number",
+    "url": "https://www.astroccult.net/kua_number_calculation_method.html",
+    "fetched": "2026-08-30",
+    "note": "Corroborating Kua formula source; also states the Chinese-solar-year boundary caveat for January / early-February births."
+  },
+  "loshu_grid_method": {
+    "title": "Lo Shu Grid in numerology - method and reading of missing / repeated digits",
+    "url": "https://www.astroshastra.com/blog/blogdetail.php?id=108",
+    "fetched": "2026-08-30",
+    "note": "Lo Shu 3x3 magic-square placement, the rule that zeros are skipped, and the reading convention: present = carried qualities, missing = lessons, repeated = strongly held."
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "_meta": {
+    "system": "chaldean",
+    "title": "Chaldean letter -> value table",
+    "source": "cheiro_book_of_numbers",
+    "epistemic_tag": "TRADITION",
+    "rules": {
+      "nine_never_assigned": true,
+      "nine_note": "In the Chaldean table 9 is never assigned to a letter; it was held sacred. A total may still reduce to 9.",
+      "digits_in_name": "Arabic digits appearing inside a name contribute their face value (0 contributes 0). This is a documented convention of this implementation, not a rule stated by Cheiro; it is flagged in the UI whenever it fires.",
+      "unmappable": "Any character with no entry here is skipped and the skip is disclosed. No value is guessed."
+    }
+  },
+  "letters": {
+    "A": 1, "I": 1, "J": 1, "Q": 1, "Y": 1,
+    "B": 2, "K": 2, "R": 2,
+    "C": 3, "G": 3, "L": 3, "S": 3,
+    "D": 4, "M": 4, "T": 4,
+    "E": 5, "H": 5, "N": 5, "X": 5,
+    "U": 6, "V": 6, "W": 6,
+    "O": 7, "Z": 7,
+    "F": 8, "P": 8
+  },
+  "reduction": {
+    "compound": "Sum all letter values. The raw sum is the COMPOUND number and is reported verbatim.",
+    "single": "Reduce the compound by repeatedly summing its digits until one digit remains.",
+    "master_numbers": false,
+    "master_note": "Chaldean does NOT preserve 11/22/33. 11 reduces to 2, 22 to 4, 33 to 6.",
+    "source": "cheiro_book_of_numbers"
+  }
+}

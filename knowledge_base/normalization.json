@@ -1,0 +1,28 @@
+{
+  "_meta": {
+    "title": "Input normalisation rules shared by all four systems",
+    "epistemic_tag": "FACT (these are mechanical rules of this tool, not claims about any tradition)",
+    "note": "These rules are the tool's own documented conventions. They are listed here, and shown in the UI, so that nothing about how a name was turned into letters is hidden."
+  },
+  "rules": {
+    "case": "The name is upper-cased before mapping. The original spelling is preserved for display.",
+    "whitespace_and_punctuation": "Spaces, hyphens, apostrophes, ampersands, dots and other punctuation are removed before summation. Removal is reported.",
+    "diacritics": "Letters carrying diacritics are transliterated to their base Latin letter (é to E, ñ to N, ü to U) using Unicode NFD decomposition. Whenever this happens the tool flags that transliteration occurred and lists the affected characters.",
+    "digits": "Arabic digits inside a name contribute their face value in Chaldean and Pythagorean. This is a convention of this tool, not a rule stated by Cheiro or Jordan, and it is flagged in the output every time it fires.",
+    "unmappable": "Any character that is neither a mappable Latin letter nor a digit after transliteration - CJK characters, Cyrillic, emoji, currency signs - is SKIPPED and listed in a disclosure line. No value is guessed for it."
+  },
+  "legal_suffixes": {
+    "default_behaviour": "excluded",
+    "default_note": "By default only the core brand name is analysed. A toggle includes the legal suffix; whichever was used is stated on screen.",
+    "patterns": [
+      "PVT LTD", "PVT. LTD.", "PRIVATE LIMITED", "PVT", "LTD", "LIMITED",
+      "LLP", "LLC", "L.L.C.", "INC", "INC.", "INCORPORATED",
+      "CORP", "CORP.", "CORPORATION", "CO", "CO.", "COMPANY",
+      "PLC", "GMBH", "AG", "SA", "S.A.", "NV", "BV", "OY", "AB", "AS",
+      "PTY", "PTE", "SDN BHD", "BHD", "SRL", "SPA", "SARL", "KFT", "ZRT",
+      "HOLDINGS", "GROUP", "ENTERPRISES", "VENTURES", "INDUSTRIES",
+      "TRADING", "SOLUTIONS", "TECHNOLOGIES", "TECHNOLOGY", "SERVICES", "SYSTEMS"
+    ],
+    "patterns_note": "The last eight entries are commercial descriptors rather than statutory suffixes. They are matched only at the end of a name and, like the statutory ones, are shown in the stripped list so the user can see exactly what was removed and can turn stripping off."
+  }
+}

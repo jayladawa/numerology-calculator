@@ -1,0 +1,57 @@
+{
+  "_meta": {
+    "title": "Planetary friend / neutral / enemy relations, and the number relations derived from them",
+    "epistemic_tag": "TRADITION",
+    "primary_method": "The engine derives number-to-number relations from the naisargik (natural) planetary maitri table, via the Vedic rulership in planetary_rulership.json. This is used as primary because it states WHY each relation holds - which planets are involved - as the build spec requires.",
+    "derivation_rule": "relation(A -> B) = the category in which planet(B) appears in planet(A)'s row. If planet(A)'s row does not mention planet(B) - which happens because the classical seven-planet rows do not list Rahu or Ketu - the engine falls back to planet(B)'s row for planet(A) and marks the result derived_reciprocal: true. If neither row mentions the other, the relation is reported as 'not stated in source' and is unrated.",
+    "self_rule": "A number compared with itself shares a single ruler. The naisargik table assigns no friend/neutral/enemy value to a planet with itself, so the engine reports 'same ruler' and marks it unrated rather than inventing a verdict.",
+    "asymmetry_note": "The naisargik table is not symmetric (for example the Moon holds no enemies, yet Mercury counts the Moon an enemy). The engine reports both directions separately rather than averaging them."
+  },
+  "naisargik_maitri": {
+    "_source": "vedicmarga_naisargik_maitri",
+    "Sun":     { "friends": ["Moon", "Mars", "Jupiter"],       "neutral": ["Mercury"],                              "enemies": ["Venus", "Saturn"],        "source": "vedicmarga_naisargik_maitri" },
+    "Moon":    { "friends": ["Sun", "Mercury"],                "neutral": ["Mars", "Jupiter", "Venus", "Saturn"],   "enemies": [],                          "source": "vedicmarga_naisargik_maitri" },
+    "Mars":    { "friends": ["Sun", "Moon", "Jupiter"],        "neutral": ["Venus", "Saturn"],                      "enemies": ["Mercury"],                 "source": "vedicmarga_naisargik_maitri" },
+    "Mercury": { "friends": ["Sun", "Venus"],                  "neutral": ["Mars", "Jupiter", "Saturn"],            "enemies": ["Moon"],                    "source": "vedicmarga_naisargik_maitri" },
+    "Jupiter": { "friends": ["Sun", "Moon", "Mars"],           "neutral": ["Saturn"],                               "enemies": ["Venus", "Mercury"],        "source": "vedicmarga_naisargik_maitri" },
+    "Venus":   { "friends": ["Mercury", "Saturn"],             "neutral": ["Jupiter"],                              "enemies": ["Sun", "Moon", "Mars"],     "source": "vedicmarga_naisargik_maitri" },
+    "Saturn":  { "friends": ["Mercury", "Venus"],              "neutral": ["Jupiter"],                              "enemies": ["Sun", "Moon", "Mars"],     "source": "vedicmarga_naisargik_maitri" },
+    "Rahu":    { "friends": ["Venus", "Saturn", "Mercury"],    "neutral": ["Jupiter"],                              "enemies": ["Sun", "Moon", "Mars"],     "source": "vedicmarga_naisargik_maitri" },
+    "Ketu":    { "friends": ["Mars", "Venus", "Saturn"],       "neutral": ["Mercury", "Jupiter"],                   "enemies": ["Sun", "Moon"],             "source": "vedicmarga_naisargik_maitri" }
+  },
+  "alternate_number_tables": [
+    {
+      "id": "webastrologers",
+      "source": "webastrologers_friend_enemy",
+      "note": "Published directly as a table of numbers rather than planets. The source page leaves the neutral and enemy columns blank for 6, 7, 8 and 9; those gaps are recorded as null and are never filled in.",
+      "table": {
+        "1": { "friends": [4, 8],    "neutral": [2, 3, 7],             "enemies": [5, 6] },
+        "2": { "friends": [7, 9],    "neutral": [1, 3, 4, 6],          "enemies": [5, 8] },
+        "3": { "friends": [6, 9],    "neutral": [1, 2, 5, 7],          "enemies": [4, 8] },
+        "4": { "friends": [1, 8],    "neutral": [2, 6, 7, 9],          "enemies": [3, 5] },
+        "5": { "friends": [3, 9],    "neutral": [1, 6, 7, 8],          "enemies": [2, 4] },
+        "6": { "friends": [3, 9],    "neutral": [1, 2, 4, 5, 7, 8],    "enemies": [] },
+        "7": { "friends": [1, 2, 4], "neutral": null,                  "enemies": null },
+        "8": { "friends": [4],       "neutral": null,                  "enemies": null },
+        "9": { "friends": [3, 6],    "neutral": null,                  "enemies": null }
+      }
+    },
+    {
+      "id": "numerologyinsights",
+      "source": "numerologyinsights_friend_enemy",
+      "note": "A second published number table. It disagrees with the webastrologers table in many cells. The source leaves 5 incomplete; recorded as null.",
+      "table": {
+        "1": { "friends": [2, 4, 7, 9],    "neutral": [8],           "enemies": [5, 6] },
+        "2": { "friends": [3, 4, 7, 9],    "neutral": [5],           "enemies": [6, 8] },
+        "3": { "friends": [2, 4, 7, 9],    "neutral": [5],           "enemies": [6, 8] },
+        "4": { "friends": [1, 2, 7, 9],    "neutral": [5],           "enemies": [6, 8] },
+        "5": { "friends": [1],             "neutral": null,          "enemies": null },
+        "6": { "friends": [5, 8],          "neutral": [3],           "enemies": [1, 2, 4, 7] },
+        "7": { "friends": [1, 2, 4, 5],    "neutral": [3, 6, 8, 9],  "enemies": [] },
+        "8": { "friends": [5, 6],          "neutral": [3],           "enemies": [1, 2, 4, 7, 9] },
+        "9": { "friends": [1, 2, 3, 4, 7], "neutral": [6, 8],        "enemies": [5] }
+      }
+    }
+  ],
+  "contested_policy": "For every pair the engine compares its naisargik-derived verdict against both alternate tables. Where a published table states a different category, the result is flagged contested and all positions are shown side by side with their sources. Where a table leaves the cell blank, that table is reported as silent, not as agreeing."
+}

@@ -1,0 +1,76 @@
+{
+  "_meta": {
+    "title": "Feng-shui and Chinese-astrology context data: zodiac year branch, Kua number, Ba Zi hour branch",
+    "scope_warning": "None of this is name numerology. The build spec requires it to appear only in the personalised tab, inside a clearly separated context panel, and to be labelled as feng-shui / astrology adjacent. It never contributes to a name verdict or to any tally.",
+    "epistemic_tag": "TRADITION"
+  },
+  "solar_year_boundary": {
+    "rule": "The Chinese solar year begins at Li Chun (立春), on or about 4 February. A birth before that date belongs to the PREVIOUS solar year for both zodiac-branch and Kua purposes.",
+    "implementation": "This tool uses 4 February as the boundary date.",
+    "accuracy_caveat": "The true Li Chun instant moves between 3 and 5 February depending on the year and on the observer time zone. Any birth date falling on 3, 4 or 5 February is flagged by the tool as boundary-uncertain, and the tool says so rather than pretending to precision it does not have.",
+    "source": "astroccult_kua"
+  },
+  "zodiac_branches": {
+    "_source": "astroccult_kua",
+    "_rule": "Earthly branch of the solar year. The cycle repeats every twelve years; year 1900 (solar) is the Rat.",
+    "cycle": [
+      { "branch": "子 Zi", "animal": "Rat" },
+      { "branch": "丑 Chou", "animal": "Ox" },
+      { "branch": "寅 Yin", "animal": "Tiger" },
+      { "branch": "卯 Mao", "animal": "Rabbit" },
+      { "branch": "辰 Chen", "animal": "Dragon" },
+      { "branch": "巳 Si", "animal": "Snake" },
+      { "branch": "午 Wu", "animal": "Horse" },
+      { "branch": "未 Wei", "animal": "Goat" },
+      { "branch": "申 Shen", "animal": "Monkey" },
+      { "branch": "酉 You", "animal": "Rooster" },
+      { "branch": "戌 Xu", "animal": "Dog" },
+      { "branch": "亥 Hai", "animal": "Pig" }
+    ],
+    "anchor": { "solar_year": 1900, "index": 0, "note": "Solar year 1900 is a Rat year; the index advances by one per solar year." }
+  },
+  "kua": {
+    "_source": "wofs_kua_number",
+    "_corroborated_by": "astroccult_kua",
+    "requires": ["solar year of birth", "gender as used by the formula"],
+    "gender_note": "The Eight Mansions formula as published branches on gender. The tool asks for it as an optional field and, when it is not supplied, prints that the Kua number cannot be computed rather than picking a branch.",
+    "formula": {
+      "step_1": "Establish the Chinese SOLAR year of birth (see solar_year_boundary).",
+      "step_2": "Add the last two digits of that year and reduce to a single digit.",
+      "step_3_male_before_2000": "Subtract the result from 10.",
+      "step_3_male_2000_onward": "Subtract the result from 9.",
+      "step_3_female_before_2000": "Add 5 to the result and reduce again.",
+      "step_3_female_2000_onward": "Add 6 to the result and reduce again.",
+      "step_4": "There is no Kua 5: a male result of 5 becomes 2, a female result of 5 becomes 8."
+    },
+    "groups": {
+      "east": { "kua": [1, 3, 4, 9], "auspicious_directions": ["East", "Southeast", "North", "South"], "source": "wofs_kua_number" },
+      "west": { "kua": [2, 6, 7, 8], "auspicious_directions": ["West", "Northwest", "Northeast", "Southwest"], "source": "wofs_kua_number" }
+    }
+  },
+  "bazi_hour_branch": {
+    "_source": "astroccult_kua",
+    "scope": "This is the ONE place the build spec permits time of birth to be used. The tool computes the hour BRANCH only.",
+    "stem_limitation": "The heavenly stem of the hour pillar is derived from the day stem, which requires a sexagenary day count this build does not carry. The tool therefore reports the hour branch and states plainly that the hour stem is not computed. It does not guess one.",
+    "branches": [
+      { "branch": "子 Zi", "animal": "Rat", "from": "23:00", "to": "00:59" },
+      { "branch": "丑 Chou", "animal": "Ox", "from": "01:00", "to": "02:59" },
+      { "branch": "寅 Yin", "animal": "Tiger", "from": "03:00", "to": "04:59" },
+      { "branch": "卯 Mao", "animal": "Rabbit", "from": "05:00", "to": "06:59" },
+      { "branch": "辰 Chen", "animal": "Dragon", "from": "07:00", "to": "08:59" },
+      { "branch": "巳 Si", "animal": "Snake", "from": "09:00", "to": "10:59" },
+      { "branch": "午 Wu", "animal": "Horse", "from": "11:00", "to": "12:59" },
+      { "branch": "未 Wei", "animal": "Goat", "from": "13:00", "to": "14:59" },
+      { "branch": "申 Shen", "animal": "Monkey", "from": "15:00", "to": "16:59" },
+      { "branch": "酉 You", "animal": "Rooster", "from": "17:00", "to": "18:59" },
+      { "branch": "戌 Xu", "animal": "Dog", "from": "19:00", "to": "20:59" },
+      { "branch": "亥 Hai", "animal": "Pig", "from": "21:00", "to": "22:59" }
+    ],
+    "true_solar_time": {
+      "rule": "Classical practice corrects clock time to local true solar time. The mean-time part of that correction is 4 minutes per degree of longitude away from the meridian of the clock time zone.",
+      "implementation": "The tool applies this correction ONLY when the user supplies a longitude and a UTC offset. Place of birth entered as free text alone performs no correction, and the tool says so. There is no runtime geocoding: the spec forbids network calls, so a typed place name cannot be resolved to coordinates.",
+      "equation_of_time_note": "The equation-of-time component (up to about 16 minutes) is not applied. The tool discloses this rather than implying a precision it does not have.",
+      "source": "astroccult_kua"
+    }
+  }
+}

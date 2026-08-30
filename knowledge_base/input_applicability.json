@@ -1,0 +1,52 @@
+{
+  "_meta": {
+    "title": "Input-applicability matrix",
+    "purpose": "States exactly which inputs each system consumes. Wherever a system does not use an input, the result panel for that system prints the not_used_text verbatim instead of silently ignoring the input.",
+    "epistemic_tag": "FACT"
+  },
+  "inputs": [
+    { "id": "business_name", "label": "Business name" },
+    { "id": "person_name", "label": "Person's name (only when the per-person toggle is on)" },
+    { "id": "dob", "label": "Date of birth" },
+    { "id": "time", "label": "Time of birth" },
+    { "id": "place", "label": "Place of birth" }
+  ],
+  "systems": [
+    { "id": "chaldean", "label": "Chaldean" },
+    { "id": "pythagorean", "label": "Pythagorean" },
+    { "id": "vedic", "label": "Vedic (Ank Jyotish)" },
+    { "id": "chinese", "label": "Chinese" }
+  ],
+  "matrix": {
+    "chaldean": {
+      "business_name": { "used": "core", "detail": "Compound and reduced name number." },
+      "person_name": { "used": "yes", "detail": "Compared with the business name number for compatibility." },
+      "dob": { "used": "no", "detail": "This system does not use date of birth." },
+      "time": { "used": "no", "detail": "This system does not use time of birth." },
+      "place": { "used": "no", "detail": "This system does not use place of birth." }
+    },
+    "pythagorean": {
+      "business_name": { "used": "core", "detail": "Expression, Soul Urge and Personality." },
+      "person_name": { "used": "yes", "detail": "The person's Expression is compared with the business Expression." },
+      "dob": { "used": "yes", "detail": "Life Path only." },
+      "time": { "used": "no", "detail": "This system does not use time of birth." },
+      "place": { "used": "no", "detail": "This system does not use place of birth." }
+    },
+    "vedic": {
+      "business_name": { "used": "core", "detail": "Namank, via the Chaldean letter table." },
+      "person_name": { "used": "yes", "detail": "The person's Namank is matched against the business Namank." },
+      "dob": { "used": "yes", "detail": "Mulank (day) and Bhagyank (whole date)." },
+      "time": { "used": "no", "detail": "This system does not use time of birth in its classical form." },
+      "place": { "used": "no", "detail": "This system does not use place of birth in its classical form." }
+    },
+    "chinese": {
+      "business_name": { "used": "core", "detail": "81-chart mapping and digit homophone reading." },
+      "person_name": { "used": "context", "detail": "Contributes digits to the Lo Shu grid only when the user opts in." },
+      "dob": { "used": "yes", "detail": "Zodiac branch, Kua number and Lo Shu grid - all flagged as feng-shui / astrology context, not name numerology." },
+      "time": { "used": "conditional", "detail": "Used only to derive the Ba Zi hour branch, and only when a time is supplied." },
+      "place": { "used": "conditional", "detail": "Used only for the true-solar-time correction to the hour branch, and only when a longitude and UTC offset are supplied alongside a time." }
+    }
+  },
+  "not_used_text": "This system does not use {input}.",
+  "time_place_disclosure": "Time and place were provided but are not used by the Chaldean, Pythagorean or Vedic calculations. They are used only where the Chinese panel says so."
+}

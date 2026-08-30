@@ -1,0 +1,52 @@
+{
+  "_meta": {
+    "title": "Planetary rulership of the numbers 1-9",
+    "epistemic_tag": "TRADITION",
+    "note": "Two attributions are recorded because they genuinely differ at 4 and 7. The Vedic/Indian attribution is the one the compatibility engine uses, because the friendship matrix it feeds is a Vedic (naisargik maitri) table. The Western attribution is shown alongside so the divergence is visible."
+  },
+  "vedic": {
+    "_source": "johari_numerology",
+    "_corroborated_by": "dwivedi_practicals_of_numerology",
+    "1": { "planet": "Sun", "sanskrit": "Surya", "source": "johari_numerology" },
+    "2": { "planet": "Moon", "sanskrit": "Chandra", "source": "johari_numerology" },
+    "3": { "planet": "Jupiter", "sanskrit": "Guru", "source": "johari_numerology" },
+    "4": { "planet": "Rahu", "sanskrit": "Rahu", "source": "johari_numerology" },
+    "5": { "planet": "Mercury", "sanskrit": "Budha", "source": "johari_numerology" },
+    "6": { "planet": "Venus", "sanskrit": "Shukra", "source": "johari_numerology" },
+    "7": { "planet": "Ketu", "sanskrit": "Ketu", "source": "johari_numerology" },
+    "8": { "planet": "Saturn", "sanskrit": "Shani", "source": "johari_numerology" },
+    "9": { "planet": "Mars", "sanskrit": "Mangal", "source": "johari_numerology" }
+  },
+  "western_cheiro": {
+    "_source": "cheiro_planetary_attribution",
+    "1": { "planet": "Sun", "source": "cheiro_planetary_attribution" },
+    "2": { "planet": "Moon", "source": "cheiro_planetary_attribution" },
+    "3": { "planet": "Jupiter", "source": "cheiro_planetary_attribution" },
+    "4": { "planet": "Uranus", "source": "cheiro_planetary_attribution" },
+    "5": { "planet": "Mercury", "source": "cheiro_planetary_attribution" },
+    "6": { "planet": "Venus", "source": "cheiro_planetary_attribution" },
+    "7": { "planet": "Neptune", "source": "cheiro_planetary_attribution" },
+    "8": { "planet": "Saturn", "source": "cheiro_planetary_attribution" },
+    "9": { "planet": "Mars", "source": "cheiro_planetary_attribution" }
+  },
+  "divergences": [
+    {
+      "number": 4,
+      "contested": true,
+      "positions": [
+        { "planet": "Rahu", "source": "johari_numerology" },
+        { "planet": "Uranus", "source": "cheiro_planetary_attribution" }
+      ],
+      "note": "Rahu (the lunar north node) and Uranus are the standard Indian and Western substitutions for one another at 4. They are not the same body and the traditions differ."
+    },
+    {
+      "number": 7,
+      "contested": true,
+      "positions": [
+        { "planet": "Ketu", "source": "johari_numerology" },
+        { "planet": "Neptune", "source": "cheiro_planetary_attribution" }
+      ],
+      "note": "Ketu (the lunar south node) and Neptune are the standard Indian and Western substitutions for one another at 7."
+    }
+  ]
+}

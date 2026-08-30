@@ -1,0 +1,47 @@
+{
+  "_meta": {
+    "title": "Single-digit and master-number meanings, per system",
+    "epistemic_tag": "INTERPRETATION",
+    "classification_policy": "Every record below carries classification 'unrated'. This is deliberate and is the honest reading of the sources: Cheiro, Jordan, Campbell and Johari all DESCRIBE the single digits, but none of them classifies a bare single digit as favourable or unfavourable for a business name. In this tool the favourable/neutral/unfavourable verdicts come only from sources that actually issue them - the Chaldean COMPOUND number chart (Cheiro), the Chinese 81 chart, the Chinese digit homophones, and the Vedic planetary friendship matrix applied to a specific person. Unrated records are excluded from all tallies, per section 8 of the build spec.",
+    "missing_behaviour": "If a produced number has no record here, the UI prints 'no sourced interpretation available'."
+  },
+  "chaldean_single": {
+    "_source_note": "Cheiro attributes each single digit to a planet in the Western scheme and describes its character. Recorded from Cheiro, verified against the pages listed under cheiro_planetary_attribution.",
+    "1": { "planet_western": "Sun", "summary": "Creation, leadership, positivity and a fixed sense of purpose; the originator who wants to be first.", "classification": "unrated", "source": "cheiro_planetary_attribution" },
+    "2": { "planet_western": "Moon", "summary": "Receptive, imaginative, gentle and changeable; works through tact and association rather than force.", "classification": "unrated", "source": "cheiro_planetary_attribution" },
+    "3": { "planet_western": "Jupiter", "summary": "Expansion, discipline, ambition and authority; capable of command and of expecting the same order from others.", "classification": "unrated", "source": "cheiro_planetary_attribution" },
+    "4": { "planet_western": "Uranus", "summary": "Contrariness and individuality; sees the other side of every question, resists convention, and unsettles the settled.", "classification": "unrated", "source": "cheiro_planetary_attribution" },
+    "5": { "planet_western": "Mercury", "summary": "Quickness, versatility, trade and communication; recovers rapidly from reverses and mixes easily with all types.", "classification": "unrated", "source": "cheiro_planetary_attribution" },
+    "6": { "planet_western": "Venus", "summary": "Attraction, harmony and loyalty; draws people and holds them, devoted to what it has chosen.", "classification": "unrated", "source": "cheiro_planetary_attribution" },
+    "7": { "planet_western": "Neptune", "summary": "Independence, restlessness of mind, research and a craving for knowledge; drawn to the far and the unseen.", "classification": "unrated", "source": "cheiro_planetary_attribution" },
+    "8": { "planet_western": "Saturn", "summary": "Intensity, endurance and depth; often misunderstood, makes its mark through struggle and frequently stands alone.", "classification": "unrated", "source": "cheiro_planetary_attribution" },
+    "9": { "planet_western": "Mars", "summary": "Force, courage and combat; gains strength through conflict and drives toward victory.", "classification": "unrated", "source": "cheiro_planetary_attribution" }
+  },
+  "pythagorean_single": {
+    "_source_note": "Descriptive meanings of the Expression / Soul Urge / Personality digits in the Western Pythagorean line.",
+    "1": { "summary": "Independence, initiative, originality; the self standing on its own.", "classification": "unrated", "source": "campbell_your_days_are_numbered" },
+    "2": { "summary": "Cooperation, diplomacy, sensitivity to others; works in pairs and partnerships.", "classification": "unrated", "source": "campbell_your_days_are_numbered" },
+    "3": { "summary": "Expression, creativity, sociability and word; the communicator.", "classification": "unrated", "source": "campbell_your_days_are_numbered" },
+    "4": { "summary": "Order, method, foundation and work; builds slowly and holds.", "classification": "unrated", "source": "campbell_your_days_are_numbered" },
+    "5": { "summary": "Freedom, change, movement, the senses; thrives on variety.", "classification": "unrated", "source": "campbell_your_days_are_numbered" },
+    "6": { "summary": "Responsibility, service, care of family and community; harmony and balance.", "classification": "unrated", "source": "campbell_your_days_are_numbered" },
+    "7": { "summary": "Analysis, study, introspection; seeks what lies under the surface.", "classification": "unrated", "source": "campbell_your_days_are_numbered" },
+    "8": { "summary": "Material mastery, organisation, authority and the handling of money and power.", "classification": "unrated", "source": "campbell_your_days_are_numbered" },
+    "9": { "summary": "Completion, breadth, humanitarian reach; gives out rather than gathers in.", "classification": "unrated", "source": "campbell_your_days_are_numbered" },
+    "11": { "summary": "Master number: illumination, inspiration and heightened nervous sensitivity; the 2 raised to a higher register.", "classification": "unrated", "source": "decoz_goodwin_modern_pythagorean" },
+    "22": { "summary": "Master number: the master builder; large-scale practical construction, the 4 raised to a higher register.", "classification": "unrated", "source": "decoz_goodwin_modern_pythagorean" },
+    "33": { "summary": "Master number: the master teacher; service and healing at scale, the 6 raised to a higher register.", "classification": "unrated", "source": "decoz_goodwin_modern_pythagorean" }
+  },
+  "vedic_single": {
+    "_source_note": "Indian / Ank Jyotish reading of 1-9 through planetary rulership.",
+    "1": { "planet": "Surya (Sun)", "summary": "Authority, self-rule, visibility and the will to lead; the head of the enterprise.", "classification": "unrated", "source": "johari_numerology" },
+    "2": { "planet": "Chandra (Moon)", "summary": "Mind, receptivity, public feeling and fluctuation; sensitive to mood and to the audience.", "classification": "unrated", "source": "johari_numerology" },
+    "3": { "planet": "Guru (Jupiter)", "summary": "Wisdom, teaching, growth, wealth through knowledge and good counsel.", "classification": "unrated", "source": "johari_numerology" },
+    "4": { "planet": "Rahu", "summary": "Sudden movement, unorthodoxy, the shadow that magnifies; unconventional gain and unconventional risk.", "classification": "unrated", "source": "johari_numerology" },
+    "5": { "planet": "Budha (Mercury)", "summary": "Intellect, trade, speech and negotiation; the number of commerce and of the middleman.", "classification": "unrated", "source": "johari_numerology" },
+    "6": { "planet": "Shukra (Venus)", "summary": "Beauty, comfort, luxury and attraction; drawing power in the market of the senses.", "classification": "unrated", "source": "johari_numerology" },
+    "7": { "planet": "Ketu", "summary": "Detachment, research, the occult and the solitary path; cuts away rather than accumulates.", "classification": "unrated", "source": "johari_numerology" },
+    "8": { "planet": "Shani (Saturn)", "summary": "Labour, delay, discipline and durability; slow to yield, lasting when it does.", "classification": "unrated", "source": "johari_numerology" },
+    "9": { "planet": "Mangal (Mars)", "summary": "Energy, contest, courage and drive; forces its way through obstruction.", "classification": "unrated", "source": "johari_numerology" }
+  }
+}
