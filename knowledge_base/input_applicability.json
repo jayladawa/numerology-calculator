@@ -3,7 +3,9 @@
     "title": "Input-applicability matrix",
     "purpose": "States exactly which inputs each system consumes. Wherever a system does not use an input, the result panel for that system prints the not_used_text verbatim instead of silently ignoring the input.",
     "epistemic_tag": "FACT",
-    "location_note": "Birth location is taken as latitude and longitude rather than a place name, because the tool makes no network calls and therefore cannot geocode a typed place. Of the two coordinates only LONGITUDE feeds a calculation, and only one: the mean-solar-time correction to the Ba Zi hour branch. Latitude is accepted so a birth location can be recorded in full, but no calculation in this tool consumes it, and the tool says so rather than implying otherwise."
+    "location_note": "Birth location is taken as latitude and longitude rather than a place name, because the tool makes no network calls and therefore cannot geocode a typed place.",
+    "two_vedic_layers": "The Vedic column covers TWO different disciplines and they consume different inputs. Ank Jyotish — Mulank, Bhagyank, Namank — is date-only: no time, no coordinates, exactly as the classical sources define it. The natal-chart layer is Jyotisha, and it genuinely needs time, latitude and longitude. The Vedic cells below are therefore marked conditional, and each result panel says which layer used what. The numerology numbers do not change when a chart is computed.",
+    "latitude_note": "Latitude is used by exactly one calculation in this tool: the ascendant (Lagna) in the Vedic natal layer. Nothing else consumes it — the Chinese solar-time correction depends on longitude alone. When a chart cannot be computed, the tool says the latitude changed nothing."
   },
   "inputs": [
     { "id": "business_name", "label": "Business name" },
@@ -37,12 +39,12 @@
       "longitude": { "used": "no", "detail": "This system does not use longitude." }
     },
     "vedic": {
-      "business_name": { "used": "core", "detail": "Namank, via the Chaldean letter table." },
+      "business_name": { "used": "core", "detail": "Namank, via the Chaldean letter table. In the natal layer the name's opening syllable is also tested against the Moon's nakshatra pada." },
       "person_name": { "used": "yes", "detail": "The person's Namank is matched against the business Namank." },
-      "dob": { "used": "yes", "detail": "Mulank (day) and Bhagyank (whole date)." },
-      "time": { "used": "no", "detail": "This system does not use time of birth in its classical form." },
-      "latitude": { "used": "no", "detail": "This system does not use latitude in its classical form." },
-      "longitude": { "used": "no", "detail": "This system does not use longitude in its classical form." }
+      "dob": { "used": "yes", "detail": "Mulank (day) and Bhagyank (whole date) in the numerology layer; the chart epoch in the natal layer." },
+      "time": { "used": "conditional", "detail": "NOT used by Ank Jyotish, which is date-only. Used by the natal-chart layer, where it sets the Moon's position and therefore the nakshatra pada and its prescribed name syllable." },
+      "latitude": { "used": "conditional", "detail": "NOT used by Ank Jyotish. Required by the natal-chart layer to compute the ascendant (Lagna): the ascendant is where the ecliptic meets the local horizon, and the horizon's tilt is set by latitude. This is the calculation that makes latitude matter." },
+      "longitude": { "used": "conditional", "detail": "NOT used by Ank Jyotish. Used by the natal-chart layer to convert the birth instant into local sidereal time, which the ascendant depends on." }
     },
     "chinese": {
       "business_name": { "used": "core", "detail": "81-chart mapping and digit homophone reading." },
@@ -54,6 +56,7 @@
     }
   },
   "not_used_text": "This system does not use {input}.",
-  "time_location_disclosure": "Time and birth coordinates were provided but are not used by the Chaldean, Pythagorean or Vedic calculations. They are used only where the Chinese panel says so.",
-  "latitude_never_used": "Latitude was provided but no system in this tool uses it. It is recorded here only so that a birth location can be stated in full. The mean-solar-time correction depends on longitude alone."
+  "time_location_disclosure": "Time and birth coordinates are not used by the Chaldean or Pythagorean calculations, nor by the Ank Jyotish numbers (Mulank, Bhagyank, Namank), which are date-only. They are used by the Vedic natal-chart layer and by the Chinese hour branch, both of which say so in their own panels.",
+  "latitude_used_only_for": "Latitude is consumed by exactly one calculation in this tool: the ascendant (Lagna) in the Vedic natal layer.",
+  "latitude_never_used": "Latitude was provided but nothing in this report used it. The only calculation that consumes latitude is the ascendant in the Vedic natal chart, and that chart was not computed here."
 }

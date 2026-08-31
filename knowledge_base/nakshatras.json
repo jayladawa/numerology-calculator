@@ -1,0 +1,164 @@
+{
+  "_meta": {
+    "title": "The 27 nakshatras, their padas, and the name-initial syllables (nāmākṣara / swar) traditionally drawn from them",
+    "epistemic_tag": "TRADITION",
+    "why_this_exists": "This is the one place in the whole tool where a tradition genuinely rates a NAME against a PERSON on grounds other than numerology. Namakarana practice assigns each of the 108 padas a syllable, and the first syllable of a name is classically taken from the pada the Moon occupied at birth. It is the reason the natal-chart layer exists.",
+    "span": "Each nakshatra spans 13°20' of the SIDEREAL zodiac. Each of its four padas spans 3°20'.",
+    "primary_source": "drikpanchang_nakshatra_swar",
+    "corroborating_source": "wikipedia_list_of_nakshatras",
+    "romanisation_note": "The two consulted sources romanise the same Devanagari syllable differently (Laa/La, Lee/Li, Vi/Vee). Both spellings are kept in the `match` array so that matching does not hinge on one source's transliteration. The Devanagari is given as the anchor.",
+    "contested_note": "The two sources disagree outright on Shravana. That record carries `contested: true` and both positions.",
+    "matching_disclosure": "Comparing a romanised business name against these syllables is an adaptation. The syllables are Devanagari; a Latin brand name has no reliable syllabification. The tool states the mechanical rule it applies and tags the comparison INTERPRETATION (method-dependent). It never claims the comparison is exact."
+  },
+  "lords_source": "wikipedia_list_of_nakshatras",
+  "nakshatras": [
+    { "n": 1,  "name": "Ashwini",           "lord": "Ketu",    "start": 0,      "padas": [
+      { "devanagari": "चु", "roman": "Chu", "match": ["chu"] },
+      { "devanagari": "चे", "roman": "Che", "match": ["che"] },
+      { "devanagari": "चो", "roman": "Cho", "match": ["cho"] },
+      { "devanagari": "ला", "roman": "La",  "match": ["la", "laa"] } ] },
+    { "n": 2,  "name": "Bharani",           "lord": "Venus",   "start": 13.3333333333, "padas": [
+      { "devanagari": "ली", "roman": "Li", "match": ["li", "lee"] },
+      { "devanagari": "लू", "roman": "Lu", "match": ["lu", "loo"] },
+      { "devanagari": "ले", "roman": "Le", "match": ["le"] },
+      { "devanagari": "लो", "roman": "Lo", "match": ["lo"] } ] },
+    { "n": 3,  "name": "Krittika",          "lord": "Sun",     "start": 26.6666666667, "padas": [
+      { "devanagari": "अ", "roman": "A", "match": ["a"] },
+      { "devanagari": "ई", "roman": "I", "match": ["i", "ee"] },
+      { "devanagari": "उ", "roman": "U", "match": ["u", "oo"] },
+      { "devanagari": "ए", "roman": "E", "match": ["e"] } ] },
+    { "n": 4,  "name": "Rohini",            "lord": "Moon",    "start": 40, "padas": [
+      { "devanagari": "ओ", "roman": "O",  "match": ["o"] },
+      { "devanagari": "वा", "roman": "Va", "match": ["va", "vaa", "wa"] },
+      { "devanagari": "वी", "roman": "Vi", "match": ["vi", "vee", "wi"] },
+      { "devanagari": "वु", "roman": "Vu", "match": ["vu", "wu"] } ] },
+    { "n": 5,  "name": "Mrigashira",        "lord": "Mars",    "start": 53.3333333333, "padas": [
+      { "devanagari": "वे", "roman": "Ve", "match": ["ve", "we"] },
+      { "devanagari": "वो", "roman": "Vo", "match": ["vo", "wo"] },
+      { "devanagari": "का", "roman": "Ka", "match": ["ka", "kaa"] },
+      { "devanagari": "की", "roman": "Ki", "match": ["ki", "kee"] } ] },
+    { "n": 6,  "name": "Ardra",             "lord": "Rahu",    "start": 66.6666666667, "padas": [
+      { "devanagari": "कु", "roman": "Ku",   "match": ["ku"] },
+      { "devanagari": "घ", "roman": "Gha",  "match": ["gha"] },
+      { "devanagari": "ङ", "roman": "Ng",   "match": ["ng", "nga", "ing"] },
+      { "devanagari": "छ", "roman": "Chha", "match": ["chha", "chh"] } ] },
+    { "n": 7,  "name": "Punarvasu",         "lord": "Jupiter", "start": 80, "padas": [
+      { "devanagari": "के", "roman": "Ke", "match": ["ke"] },
+      { "devanagari": "को", "roman": "Ko", "match": ["ko"] },
+      { "devanagari": "हा", "roman": "Ha", "match": ["ha", "haa"] },
+      { "devanagari": "ही", "roman": "Hi", "match": ["hi", "hee"] } ] },
+    { "n": 8,  "name": "Pushya",            "lord": "Saturn",  "start": 93.3333333333, "padas": [
+      { "devanagari": "हु", "roman": "Hu", "match": ["hu"] },
+      { "devanagari": "हे", "roman": "He", "match": ["he"] },
+      { "devanagari": "हो", "roman": "Ho", "match": ["ho"] },
+      { "devanagari": "डा", "roman": "Da", "match": ["da", "daa"] } ] },
+    { "n": 9,  "name": "Ashlesha",          "lord": "Mercury", "start": 106.6666666667, "padas": [
+      { "devanagari": "डी", "roman": "Di", "match": ["di", "dee"] },
+      { "devanagari": "डू", "roman": "Du", "match": ["du", "doo"] },
+      { "devanagari": "डे", "roman": "De", "match": ["de"] },
+      { "devanagari": "डो", "roman": "Do", "match": ["do"] } ] },
+    { "n": 10, "name": "Magha",             "lord": "Ketu",    "start": 120, "padas": [
+      { "devanagari": "मा", "roman": "Ma", "match": ["ma", "maa"] },
+      { "devanagari": "मी", "roman": "Mi", "match": ["mi", "mee"] },
+      { "devanagari": "मू", "roman": "Mu", "match": ["mu", "moo"] },
+      { "devanagari": "मे", "roman": "Me", "match": ["me"] } ] },
+    { "n": 11, "name": "Purva Phalguni",    "lord": "Venus",   "start": 133.3333333333, "padas": [
+      { "devanagari": "मो", "roman": "Mo", "match": ["mo"] },
+      { "devanagari": "टा", "roman": "Ta", "match": ["ta", "taa"] },
+      { "devanagari": "टी", "roman": "Ti", "match": ["ti", "tee"] },
+      { "devanagari": "टू", "roman": "Tu", "match": ["tu", "too"] } ] },
+    { "n": 12, "name": "Uttara Phalguni",   "lord": "Sun",     "start": 146.6666666667, "padas": [
+      { "devanagari": "टे", "roman": "Te", "match": ["te"] },
+      { "devanagari": "टो", "roman": "To", "match": ["to"] },
+      { "devanagari": "पा", "roman": "Pa", "match": ["pa", "paa"] },
+      { "devanagari": "पी", "roman": "Pi", "match": ["pi", "pee"] } ] },
+    { "n": 13, "name": "Hasta",             "lord": "Moon",    "start": 160, "padas": [
+      { "devanagari": "पू", "roman": "Pu",  "match": ["pu", "poo"] },
+      { "devanagari": "ष", "roman": "Sha", "match": ["sha", "shha"] },
+      { "devanagari": "ण", "roman": "Na",  "match": ["na"] },
+      { "devanagari": "ठ", "roman": "Tha", "match": ["tha"] } ] },
+    { "n": 14, "name": "Chitra",            "lord": "Mars",    "start": 173.3333333333, "padas": [
+      { "devanagari": "पे", "roman": "Pe", "match": ["pe"] },
+      { "devanagari": "पो", "roman": "Po", "match": ["po"] },
+      { "devanagari": "रा", "roman": "Ra", "match": ["ra", "raa"] },
+      { "devanagari": "री", "roman": "Ri", "match": ["ri", "ree"] } ] },
+    { "n": 15, "name": "Swati",             "lord": "Rahu",    "start": 186.6666666667, "padas": [
+      { "devanagari": "रू", "roman": "Ru", "match": ["ru", "roo"] },
+      { "devanagari": "रे", "roman": "Re", "match": ["re"] },
+      { "devanagari": "रो", "roman": "Ro", "match": ["ro"] },
+      { "devanagari": "ता", "roman": "Ta", "match": ["ta", "taa"] } ] },
+    { "n": 16, "name": "Vishakha",          "lord": "Jupiter", "start": 200, "padas": [
+      { "devanagari": "ती", "roman": "Ti", "match": ["ti", "tee"] },
+      { "devanagari": "तू", "roman": "Tu", "match": ["tu", "too"] },
+      { "devanagari": "ते", "roman": "Te", "match": ["te"] },
+      { "devanagari": "तो", "roman": "To", "match": ["to"] } ] },
+    { "n": 17, "name": "Anuradha",          "lord": "Saturn",  "start": 213.3333333333, "padas": [
+      { "devanagari": "ना", "roman": "Na", "match": ["na", "naa"] },
+      { "devanagari": "नी", "roman": "Ni", "match": ["ni", "nee"] },
+      { "devanagari": "नू", "roman": "Nu", "match": ["nu", "noo"] },
+      { "devanagari": "ने", "roman": "Ne", "match": ["ne"] } ] },
+    { "n": 18, "name": "Jyeshtha",          "lord": "Mercury", "start": 226.6666666667, "padas": [
+      { "devanagari": "नो", "roman": "No", "match": ["no"] },
+      { "devanagari": "या", "roman": "Ya", "match": ["ya", "yaa"] },
+      { "devanagari": "यी", "roman": "Yi", "match": ["yi", "yee"] },
+      { "devanagari": "यू", "roman": "Yu", "match": ["yu", "yoo"] } ] },
+    { "n": 19, "name": "Mula",              "lord": "Ketu",    "start": 240, "padas": [
+      { "devanagari": "ये", "roman": "Ye",  "match": ["ye"] },
+      { "devanagari": "यो", "roman": "Yo",  "match": ["yo"] },
+      { "devanagari": "भा", "roman": "Bha", "match": ["bha", "bhaa"] },
+      { "devanagari": "भी", "roman": "Bhi", "match": ["bhi", "bhee"] } ] },
+    { "n": 20, "name": "Purva Ashadha",     "lord": "Venus",   "start": 253.3333333333, "padas": [
+      { "devanagari": "भू", "roman": "Bhu", "match": ["bhu", "bhoo"] },
+      { "devanagari": "धा", "roman": "Dha", "match": ["dha", "dhaa"] },
+      { "devanagari": "फा", "roman": "Pha", "match": ["pha", "phaa", "fa"] },
+      { "devanagari": "ढ", "roman": "Dha", "match": ["dha", "da"] } ] },
+    { "n": 21, "name": "Uttara Ashadha",    "lord": "Sun",     "start": 266.6666666667, "padas": [
+      { "devanagari": "भे", "roman": "Bhe", "match": ["bhe"] },
+      { "devanagari": "भो", "roman": "Bho", "match": ["bho"] },
+      { "devanagari": "जा", "roman": "Ja",  "match": ["ja", "jaa"] },
+      { "devanagari": "जी", "roman": "Ji",  "match": ["ji", "jee"] } ] },
+    { "n": 22, "name": "Shravana",          "lord": "Moon",    "start": 280,
+      "contested": true,
+      "contested_note": "The two consulted sources give different syllables for this nakshatra. The drikpanchang swar table gives Khi/Khu/Khe/Kho; the Wikipedia list gives Ju/Je/Jo/Gha. Both are recorded and the tool matches against EITHER, saying so. Neither is presented as settled.",
+      "padas": [
+      { "devanagari": "खी", "roman": "Khi", "match": ["khi", "khee", "ju", "joo"], "positions": [
+        { "roman": "Khi", "source": "drikpanchang_nakshatra_swar" }, { "roman": "Ju", "source": "wikipedia_list_of_nakshatras" } ] },
+      { "devanagari": "खू", "roman": "Khu", "match": ["khu", "khoo", "je"], "positions": [
+        { "roman": "Khu", "source": "drikpanchang_nakshatra_swar" }, { "roman": "Je", "source": "wikipedia_list_of_nakshatras" } ] },
+      { "devanagari": "खे", "roman": "Khe", "match": ["khe", "jo"], "positions": [
+        { "roman": "Khe", "source": "drikpanchang_nakshatra_swar" }, { "roman": "Jo", "source": "wikipedia_list_of_nakshatras" } ] },
+      { "devanagari": "खो", "roman": "Kho", "match": ["kho", "gha"], "positions": [
+        { "roman": "Kho", "source": "drikpanchang_nakshatra_swar" }, { "roman": "Gha", "source": "wikipedia_list_of_nakshatras" } ] } ] },
+    { "n": 23, "name": "Dhanishtha",        "lord": "Mars",    "start": 293.3333333333, "padas": [
+      { "devanagari": "गा", "roman": "Ga", "match": ["ga", "gaa"] },
+      { "devanagari": "गी", "roman": "Gi", "match": ["gi", "gee"] },
+      { "devanagari": "गु", "roman": "Gu", "match": ["gu"] },
+      { "devanagari": "गे", "roman": "Ge", "match": ["ge"] } ] },
+    { "n": 24, "name": "Shatabhisha",       "lord": "Rahu",    "start": 306.6666666667, "padas": [
+      { "devanagari": "गो", "roman": "Go", "match": ["go"] },
+      { "devanagari": "सा", "roman": "Sa", "match": ["sa", "saa"] },
+      { "devanagari": "सी", "roman": "Si", "match": ["si", "see"] },
+      { "devanagari": "सू", "roman": "Su", "match": ["su", "soo"] } ] },
+    { "n": 25, "name": "Purva Bhadrapada",  "lord": "Jupiter", "start": 320, "padas": [
+      { "devanagari": "से", "roman": "Se", "match": ["se"] },
+      { "devanagari": "सो", "roman": "So", "match": ["so"] },
+      { "devanagari": "दा", "roman": "Da", "match": ["da", "daa"] },
+      { "devanagari": "दी", "roman": "Di", "match": ["di", "dee"] } ] },
+    { "n": 26, "name": "Uttara Bhadrapada", "lord": "Saturn",  "start": 333.3333333333, "padas": [
+      { "devanagari": "दू", "roman": "Du",  "match": ["du", "doo"] },
+      { "devanagari": "थ", "roman": "Tha", "match": ["tha"] },
+      { "devanagari": "झ", "roman": "Jha", "match": ["jha"] },
+      { "devanagari": "ञ", "roman": "Yna", "match": ["yna", "nya", "gna"] } ] },
+    { "n": 27, "name": "Revati",            "lord": "Mercury", "start": 346.6666666667, "padas": [
+      { "devanagari": "दे", "roman": "De",  "match": ["de"] },
+      { "devanagari": "दो", "roman": "Do",  "match": ["do"] },
+      { "devanagari": "च", "roman": "Cha", "match": ["cha"] },
+      { "devanagari": "ची", "roman": "Chi", "match": ["chi", "chee"] } ] }
+  ],
+  "match_levels": {
+    "exact_pada": { "classification": "favourable", "text": "The name begins with the syllable this exact Moon pada prescribes. This is the strongest form of the traditional match.", "source": "drikpanchang_nakshatra_swar" },
+    "same_nakshatra": { "classification": "favourable", "text": "The name begins with a syllable belonging to the Moon's nakshatra, though to a different pada of it. Practitioners commonly accept any of a nakshatra's four syllables.", "source": "drikpanchang_nakshatra_swar" },
+    "consonant_only": { "classification": "mixed", "text": "The leading consonant matches a prescribed syllable but the following vowel does not. Whether that counts is a matter of the practitioner's judgement; the sources prescribe a syllable, not a consonant.", "source": "drikpanchang_nakshatra_swar" },
+    "no_match": { "classification": "neutral", "text": "The name does not begin with any syllable this Moon position prescribes. The sources prescribe an auspicious initial; they do not declare other initials unlucky, so this is reported as neutral rather than unfavourable.", "source": "drikpanchang_nakshatra_swar" }
+  }
+}

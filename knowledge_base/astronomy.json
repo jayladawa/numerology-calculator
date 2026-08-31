@@ -1,0 +1,62 @@
+{
+  "_meta": {
+    "title": "Astronomical method and its accuracy limits",
+    "epistemic_tag": "FACT (the arithmetic) — but bounded FACT, and the bounds are stated here",
+    "purpose": "The natal-chart layer computes real astronomy rather than looking anything up. That makes accuracy a property of the code, so the code's limits are declared here and shown on screen. Nothing in this file is a numerological claim.",
+    "no_ephemeris_note": "There is no bundled ephemeris and no network call. Positions come from published closed-form series evaluated at run time, which is why the error bars below are wider than a full ephemeris would give."
+  },
+  "computed": {
+    "sun": {
+      "method": "Meeus, Astronomical Algorithms, chapter 25 — mean longitude, mean anomaly and the equation of the centre.",
+      "stated_accuracy": "About 0.01° (36 arcseconds) for dates within a few centuries of the present.",
+      "source": "meeus_astronomical_algorithms"
+    },
+    "moon": {
+      "method": "Meeus, Astronomical Algorithms, chapter 47 — the leading terms of the ΣL periodic series, with the eccentricity correction E applied to the solar-anomaly terms.",
+      "stated_accuracy": "Better than 0.01° (36 arcseconds). Measured against the worked example in Meeus chapter 47 (1992 April 12, 0h TD), this implementation returns 133.160617° where Meeus gives an apparent longitude of 133.162655° — a difference of 0.002°, which is the nutation and aberration this build deliberately omits. A nakshatra pada is 3°20' wide, so the position sits well inside a pada except within arcminutes of a boundary. The test suite asserts this bound.",
+      "boundary_policy": "Whenever the Moon lies within 0.25° of a pada or nakshatra boundary the tool flags the reading as boundary-uncertain and names the neighbouring pada, rather than asserting one side. That threshold is far wider than the computation's own error: it is set for the birth time, which is usually the weakest input.",
+      "source": "meeus_astronomical_algorithms"
+    },
+    "lunar_nodes": {
+      "method": "MEAN node, from the standard linear-plus-polynomial expression for the Moon's mean ascending node.",
+      "limitation": "This is the mean node, not the true node. The two differ by up to about 1.5°. Practitioners differ on which to use; this tool computes the mean node, says so, and does not pretend to offer the true node.",
+      "source": "meeus_astronomical_algorithms"
+    },
+    "ascendant": {
+      "method": "Standard spherical formula from the local sidereal time, the obliquity of the ecliptic and the geographic latitude: Asc = atan2( cos θ , −(sin θ · cos ε + tan φ · sin ε) ).",
+      "requires": ["date", "time", "longitude", "latitude"],
+      "latitude_note": "This is the calculation — the only one in the whole tool — that genuinely requires LATITUDE. The ascendant is the point of the ecliptic rising on the local horizon, and the horizon's tilt is set by latitude. Longitude fixes the local sidereal time; latitude fixes the horizon.",
+      "stated_accuracy": "Exact given the inputs, to within the accuracy of the sidereal time and obliquity, both of which are far better than one arcminute here. The real uncertainty is the recorded birth time: the ascendant moves roughly 1° every four minutes, so a birth time rounded to the nearest hour can move the ascendant by 15°.",
+      "source": "meeus_astronomical_algorithms"
+    },
+    "sidereal_time": {
+      "method": "Apparent Greenwich sidereal time from the standard polynomial in Julian centuries, plus the geographic longitude to give local sidereal time.",
+      "source": "meeus_astronomical_algorithms"
+    },
+    "obliquity": {
+      "method": "Mean obliquity of the ecliptic from the IAU polynomial.",
+      "source": "meeus_astronomical_algorithms"
+    }
+  },
+  "not_computed": {
+    "planets": "Mars, Mercury, Jupiter, Venus and Saturn are NOT computed. Their positions need a planetary theory this build does not carry. The chart covers the Sun, the Moon, the mean lunar nodes and the ascendant, and says so. No house placements, aspects, dashas or yogas are produced.",
+    "houses": "No house system is applied. Only the ascendant degree is given.",
+    "nutation": "Nutation and aberration are not applied. Together they reach about 0.005°, far below the resolution at which any conclusion here is drawn — the omission is visible as the residual against the Meeus worked example.",
+    "topocentric_parallax": "Positions are geocentric, which is the convention panchanga and nakshatra determination use, so this is a deliberate choice rather than a shortfall. A topocentric lunar position would differ by up to about 1°, and is not what the tradition reads."
+  },
+  "ayanamsa": {
+    "name": "Lahiri (Chitrapaksha)",
+    "j2000_value_degrees": 23.853222,
+    "j2000_note": "The value standardised for Julian Day 2451545.0 (2000 January 1.5 TT).",
+    "formula": "ayanamsa(T) = 23.853222° + (5029.0966·T + 1.11113·T²) / 3600, with T in Julian centuries from J2000.0.",
+    "contested": true,
+    "contested_note": "Published J2000 values for the Lahiri ayanamsa differ by one to three arcseconds between authorities, and other schools (Raman, Krishnamurti, Fagan-Bradley) differ by a degree or more. Changing school shifts every sidereal position and can move a Moon sitting near a boundary into the neighbouring pada. This tool uses Lahiri, the value adopted by the Government of India, and states the choice.",
+    "source": "lahiri_ayanamsa_standard"
+  },
+  "time_zone": {
+    "policy": "Birth time is entered as local clock time together with an IANA time zone. The zone is resolved to a UTC offset FOR THE BIRTH DATE, so historical rules and daylight saving are honoured rather than assumed away.",
+    "resolution_note": "The offset is resolved in the browser using its own time-zone database, then passed into the engine as a plain number. The engine itself stays pure: it receives an offset, never a zone name. The resolved offset is printed on screen so the value that was actually used is visible.",
+    "limitation": "Time-zone databases disagree about some pre-1970 local times, and a few historical transitions are simply not recorded accurately anywhere. For a birth before 1970 the resolved offset should be checked against local records.",
+    "default_zone": "Asia/Kolkata"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "_meta": {
+    "title": "The twelve rashis (sidereal signs) and their lords",
+    "epistemic_tag": "TRADITION",
+    "source": "johari_numerology",
+    "corroborating_source": "vedicmarga_naisargik_maitri",
+    "note": "Sign lordship is uncontested across the classical sources: the seven visible grahas rule the twelve signs, the Sun and Moon taking one each and the remaining five taking two apiece. Rahu and Ketu rule no sign, which is why a rashi lord always resolves to one of the seven.",
+    "zodiac": "Sidereal (nirayana). A tropical longitude becomes sidereal by subtracting the ayanamsa; see astronomy.json."
+  },
+  "rashis": [
+    { "n": 1,  "name": "Mesha",      "english": "Aries",       "lord": "Mars",    "start": 0,   "source": "johari_numerology" },
+    { "n": 2,  "name": "Vrishabha",  "english": "Taurus",      "lord": "Venus",   "start": 30,  "source": "johari_numerology" },
+    { "n": 3,  "name": "Mithuna",    "english": "Gemini",      "lord": "Mercury", "start": 60,  "source": "johari_numerology" },
+    { "n": 4,  "name": "Karka",      "english": "Cancer",      "lord": "Moon",    "start": 90,  "source": "johari_numerology" },
+    { "n": 5,  "name": "Simha",      "english": "Leo",         "lord": "Sun",     "start": 120, "source": "johari_numerology" },
+    { "n": 6,  "name": "Kanya",      "english": "Virgo",       "lord": "Mercury", "start": 150, "source": "johari_numerology" },
+    { "n": 7,  "name": "Tula",       "english": "Libra",       "lord": "Venus",   "start": 180, "source": "johari_numerology" },
+    { "n": 8,  "name": "Vrischika",  "english": "Scorpio",     "lord": "Mars",    "start": 210, "source": "johari_numerology" },
+    { "n": 9,  "name": "Dhanu",      "english": "Sagittarius", "lord": "Jupiter", "start": 240, "source": "johari_numerology" },
+    { "n": 10, "name": "Makara",     "english": "Capricorn",   "lord": "Saturn",  "start": 270, "source": "johari_numerology" },
+    { "n": 11, "name": "Kumbha",     "english": "Aquarius",    "lord": "Saturn",  "start": 300, "source": "johari_numerology" },
+    { "n": 12, "name": "Meena",      "english": "Pisces",      "lord": "Jupiter", "start": 330, "source": "johari_numerology" }
+  ],
+  "lord_to_number": {
+    "_note": "Maps a rashi or nakshatra lord back onto the numerology digit it rules, so a chart result can be compared with a business Namank through the SAME naisargik friendship matrix the rest of the tool uses. The mapping is simply planetary_rulership.json read backwards.",
+    "source": "johari_numerology",
+    "Sun": 1, "Moon": 2, "Jupiter": 3, "Rahu": 4, "Mercury": 5, "Venus": 6, "Ketu": 7, "Saturn": 8, "Mars": 9
+  }
+}

@@ -354,13 +354,25 @@ test('Every system panel prints an explicit "does not use" line where the matrix
   const py = res.systems.pythagorean.notUsed.map((n) => n.input).sort();
   assert.deepEqual(py, ['latitude', 'longitude', 'time']);
 
-  // Latitude must be marked unused by EVERY system, Chinese included.
-  for (const sys of ['chaldean', 'pythagorean', 'vedic', 'chinese']) {
-    assert.ok(res.systems[sys].notUsed.some((n) => n.input === 'latitude'),
-      sys + ' must state that it does not use latitude');
+  // Chaldean and Pythagorean touch no coordinate and no time at all.
+  for (const sys of ['chaldean', 'pythagorean']) {
+    for (const input of ['latitude', 'longitude', 'time']) {
+      assert.ok(res.systems[sys].notUsed.some((n) => n.input === input),
+        sys + ' must state that it does not use ' + input);
+    }
   }
-  // Chinese is the only system that can use longitude, and only conditionally.
+
+  // Vedic and Chinese are conditional on those inputs, so they must NOT print a
+  // flat "does not use" line for them: Vedic consumes them in the natal layer,
+  // Chinese in the hour branch.
+  for (const input of ['latitude', 'longitude', 'time']) {
+    assert.equal(res.systems.vedic.notUsed.some((n) => n.input === input), false,
+      'vedic is conditional on ' + input + ', not flatly unused');
+  }
   assert.equal(res.systems.chinese.notUsed.some((n) => n.input === 'longitude'), false);
+  assert.equal(res.systems.chinese.notUsed.some((n) => n.input === 'time'), false);
+  // Chinese genuinely never uses latitude.
+  assert.ok(res.systems.chinese.notUsed.some((n) => n.input === 'latitude'));
 });
 
 test('An out-of-range compound number returns the refusal text, never a guess', () => {
@@ -413,16 +425,14 @@ test('Time and coordinates entered but unused are disclosed, not silently absorb
     gender: 'female', includeName: false
   }], kb, {});
   const p = res.people[0];
-  assert.ok(p.disclosures.some((d) => /not used by the Chaldean, Pythagorean or Vedic/.test(d.text)));
-  assert.ok(p.disclosures.some((d) => /no system in this tool uses it/.test(d.text)),
-    'latitude must be disclosed as unused by everything');
+  assert.ok(p.disclosures.some((d) => /not used by the Chaldean or Pythagorean/.test(d.text)));
   assert.equal(p.coordinates.latitude, 19.076);
   assert.equal(p.coordinates.longitude, 72.8777);
   assert.equal(p.chineseContext.hourBranch.computed, true);
   assert.match(p.chineseContext.hourBranch.correctionNote, /True-solar-time correction applied/);
 });
 
-test('Latitude changes nothing: two runs differing only in latitude are identical apart from the disclosure', () => {
+test('Latitude now drives the Lagna, and only the Lagna', () => {
   const base = {
     id: 'p1', name: 'Asha', dob: { year: 1990, month: 8, day: 15 },
     time: '11:30', longitude: 72.8777, utcOffsetMinutes: 330,
@@ -431,14 +441,31 @@ test('Latitude changes nothing: two runs differing only in latitude are identica
   const a = analyzePersonalised('Origin', [{ ...base, latitude: 19.076 }], kb, {});
   const b = analyzePersonalised('Origin', [{ ...base, latitude: -33.87 }], kb, {});
 
+  // The ascendant must differ...
+  assert.notEqual(a.people[0].natal.chart.lagna.sidereal, b.people[0].natal.chart.lagna.sidereal);
+
+  // ...and nothing else may. Strip the chart and the echoed inputs, compare the rest.
   const strip = (res) => {
     const p = { ...res.people[0] };
     delete p.disclosures;
     delete p.coordinates;
+    delete p.natal;
     return JSON.stringify(p);
   };
-  assert.equal(strip(a), strip(b), 'latitude must not influence any computed value');
-  assert.notEqual(a.people[0].coordinates.latitude, b.people[0].coordinates.latitude);
+  assert.equal(strip(a), strip(b), 'latitude must touch nothing but the ascendant');
+
+  // The numerology numbers are byte-identical either way.
+  assert.equal(JSON.stringify(a.business), JSON.stringify(b.business));
+});
+
+test('With no chart to compute, latitude is disclosed as having changed nothing', () => {
+  const res = analyzePersonalised('Origin', [{
+    id: 'p1', name: 'Asha', dob: { year: 1990, month: 8, day: 15 },
+    latitude: 19.076, gender: 'female', includeName: false
+  }], kb, {});
+  const p = res.people[0];
+  assert.equal(p.natal.chart.computed, false);
+  assert.ok(p.disclosures.some((d) => /nothing in this report used it/.test(d.text)));
 });
 
 test('Longitude without a time, and longitude without a UTC offset, are both disclosed', () => {

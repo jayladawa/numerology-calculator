@@ -16,7 +16,9 @@ import {
   nameTo81, chart81Entry, digitReadings, loShu,
   solarYear, zodiac, kua, hourBranch
 } from './chinese.js';
-import { compatibilityReport } from './compatibility.js';
+import { compatibilityReport, relate } from './compatibility.js';
+import { natalChart } from './natal.js';
+import { namakaranaMatch, chartLordCompatibility } from './name_match.js';
 import { bySystem, plainLanguage, composite, tally, acrossPeople } from './aggregate.js';
 
 /** Build the "this system does not use X" lines for one system. */
@@ -225,6 +227,7 @@ export function analyzePerson(person, business, kb, options = {}) {
       longitude: hasLon,
       gender: person.gender === 'male' || person.gender === 'female'
     },
+    timeZoneLabel: person.timeZoneLabel || person.timeZone || null,
     coordinates: {
       latitude: hasLat ? person.latitude : null,
       longitude: hasLon ? person.longitude : null,
@@ -299,6 +302,21 @@ export function analyzePerson(person, business, kb, options = {}) {
     utcOffsetMinutes: person.utcOffsetMinutes
   });
 
+  /* ------------------------------------------------- Vedic natal-chart layer */
+  const chart = natalChart(person, kb);
+
+  // The namakarana test runs on the business name as analysed (core brand name).
+  const nameMatch = chart.computed
+    ? namakaranaMatch(
+        business.normalization.analysedDisplay,
+        chart.bodies.moon.nakshatra,
+        kb.nakshatras)
+    : null;
+
+  const chartCompat = chart.computed
+    ? chartLordCompatibility(business.systems.vedic.calc.reduced, chart, relate, kb)
+    : null;
+
   /* ------------------------------------------------- Vedic compatibility */
   const businessNamank = business.systems.vedic.calc.reduced;
   const personNumbers = [];
@@ -367,6 +385,10 @@ export function analyzePerson(person, business, kb, options = {}) {
     out.verdicts.vedic = 'unrated';
   }
 
+  // The natal layer gets its own verdict row. It is a different discipline from
+  // the numerology and is never folded into the Vedic number verdict.
+  out.verdicts.natal = nameMatch ? nameMatch.classification : 'unrated';
+
   /* --------------------------------------------- time / coordinate honesty */
   if (person.time || hasLat || hasLon) {
     out.disclosures.push({
@@ -374,11 +396,11 @@ export function analyzePerson(person, business, kb, options = {}) {
       text: kb.input_applicability.time_location_disclosure
     });
   }
-  if (hasLat) {
+  if (hasLat && !(chart.computed && chart.lagna.computed)) {
     out.disclosures.push({
       tag: 'FACT',
       text: kb.input_applicability.latitude_never_used +
-        ' The latitude you entered (' + person.latitude + '°) changed nothing in this report.'
+        ' The latitude you entered (' + person.latitude + '°) changed nothing here.'
     });
   }
   if (hasLon && !person.time) {
@@ -412,7 +434,12 @@ export function analyzePerson(person, business, kb, options = {}) {
     chineseContext: person.dob ? { solarYear: sy, zodiac: zd, kua: ku, loShu: ls, hourBranch: hb } : { hourBranch: hb },
     vedicCompatibility: vedicCompat,
     pythagoreanCheck: pyCheck,
-    chaldeanCheck: chCheck
+    chaldeanCheck: chCheck,
+    natal: {
+      chart,
+      nameMatch,
+      lordCompatibility: chartCompat
+    }
   };
 }
 
@@ -605,7 +632,11 @@ export function analyzePersonalisedNames(names, people, kb, options = {}) {
     const perOwner = res.people.map((p) => ({
       person: p.displayName,
       vedic: p.verdicts.vedic,
-      chinese: p.verdicts.chinese
+      chinese: p.verdicts.chinese,
+      natal: p.verdicts.natal,
+      natalDetail: p.natal && p.natal.nameMatch
+        ? p.natal.nameMatch.level + ' (prescribed ' + p.natal.nameMatch.prescribed.syllable + ')'
+        : 'no chart'
     }));
     const vedicFav = perOwner.filter((o) => o.vedic === 'favourable').map((o) => o.person);
     const vedicUnfav = perOwner.filter((o) => o.vedic === 'unfavourable').map((o) => o.person);

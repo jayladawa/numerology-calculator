@@ -18,7 +18,10 @@ export const KB_FILES = [
   'chinese_digit_homophones',
   'chinese_81_numbers',
   'chinese_context',
-  'lo_shu'
+  'lo_shu',
+  'nakshatras',
+  'rashis',
+  'astronomy'
 ];
 
 /** Files whose records must every one carry a `source`, checked by the integrity tests. */
@@ -28,5 +31,6 @@ export const SOURCE_REQUIRED = [
   'planetary_rulership',
   'chinese_digit_homophones',
   'chinese_81_numbers',
-  'lo_shu'
+  'lo_shu',
+  'rashis'
 ];

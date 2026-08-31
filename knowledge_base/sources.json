@@ -123,6 +123,31 @@
     "fetched": "2026-08-30",
     "note": "Corroborating Kua formula source; also states the Chinese-solar-year boundary caveat for January / early-February births."
   },
+  "drikpanchang_nakshatra_swar": {
+    "title": "Hindu Name Initials — the 108 pada swars of the 27 nakshatras (Swar Siddhanta)",
+    "url": "https://www.drikpanchang.com/swar-siddhanta/nakshatra/nakshatra-pada-swar-siddhanta.html",
+    "fetched": "2026-08-31",
+    "note": "Primary source for the name-initial syllable of every one of the 108 padas, given in Devanagari with a romanisation. Used for the namakarana name-match test."
+  },
+  "wikipedia_list_of_nakshatras": {
+    "title": "List of Nakshatras (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/List_of_Nakshatras",
+    "fetched": "2026-08-31",
+    "note": "Corroborating source for the pada syllables, and the source for each nakshatra's Vimshottari lord and its degree span. It agrees with the drikpanchang table everywhere except Shravana, where the two are recorded as contested."
+  },
+  "meeus_astronomical_algorithms": {
+    "author": "Jean Meeus",
+    "title": "Astronomical Algorithms (2nd edition)",
+    "year": 1998,
+    "note": "Source of every astronomical formula in engine/astronomy.js: solar longitude (ch. 25), lunar longitude (ch. 47), sidereal time (ch. 12), obliquity (ch. 22), and the Julian Day conversion (ch. 7). The stated accuracies in astronomy.json are Meeus's own."
+  },
+  "lahiri_ayanamsa_standard": {
+    "title": "Lahiri (Chitrapaksha) ayanamsa — standardised J2000.0 value and precession formula",
+    "url": "https://jagannathhora.com/lahiri-ayanamsa-value/",
+    "fetched": "2026-08-31",
+    "note": "Source for the J2000.0 value 23.853222° and the polynomial 5029.0966·T + 1.11113·T² used to carry it to other dates. The Lahiri ayanamsa is the value adopted by the Government of India; other schools differ, which the tool records as contested.",
+    "verified_against": ["https://en.wikipedia.org/wiki/Ayan%C4%81%E1%B9%83%C5%9Ba"]
+  },
   "loshu_grid_method": {
     "title": "Lo Shu Grid in numerology - method and reading of missing / repeated digits",
     "url": "https://www.astroshastra.com/blog/blogdetail.php?id=108",

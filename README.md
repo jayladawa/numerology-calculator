@@ -77,24 +77,67 @@ silently ignoring what you typed.
 
 | Input | Chaldean | Pythagorean | Vedic | Chinese |
 |---|:-:|:-:|:-:|:-:|
-| Business name | core | core | core (Namank) | core (81 chart) |
+| Business name | core | core | core (Namank + namakarana) | core (81 chart) |
 | Person's name *(toggle)* | yes | yes | yes | context |
-| Date of birth | **not used** | Life Path only | Mulank + Bhagyank | zodiac / Kua / Lo Shu |
-| Time of birth | **not used** | **not used** | **not used** | only for the Ba Zi hour branch |
-| Latitude | **not used** | **not used** | **not used** | **not used** |
-| Longitude | **not used** | **not used** | **not used** | only for true-solar-time correction |
+| Date of birth | **not used** | Life Path only | Mulank + Bhagyank, chart epoch | zodiac / Kua / Lo Shu |
+| Time of birth | **not used** | **not used** | natal layer only | only for the Ba Zi hour branch |
+| Latitude | **not used** | **not used** | natal layer only (Lagna) | **not used** |
+| Longitude | **not used** | **not used** | natal layer only (Lagna) | true-solar-time correction |
 
-Three deliberate honesty notes on those rows:
+The Vedic column covers **two different disciplines**, and they consume different inputs:
 
-- **Birth location is coordinates, not a place name.** The spec forbids runtime network calls, so
-  the tool cannot geocode and does not pretend to.
-- **Latitude is used by nothing.** It is accepted so a birth location can be recorded in full, but
-  the mean-solar-time correction depends on longitude alone and this tool computes no chart that
-  would need a latitude. Every report that receives one says so. There is a test asserting that two
-  runs differing only in latitude produce identical numbers.
-- **Only the hour *branch* is computed.** The hour *stem* needs a sexagenary day count this build
-  does not carry, and the tool says so rather than guessing one. Longitude without a time of birth,
-  or without a UTC offset, changes nothing — and each of those cases is disclosed too.
+- **Ank Jyotish** — Mulank, Bhagyank, Namank — is **date-only**. No time, no coordinates, exactly
+  as the classical sources define it. This is unchanged and a test asserts that computing a chart
+  does not alter a single numerology number.
+- **The natal layer** is Jyotisha, and it genuinely needs time, latitude and longitude.
+
+Two further notes:
+
+- **Birth location is coordinates, not a place name.** No runtime network calls, so no geocoding.
+- **Latitude is consumed by exactly one calculation in the whole tool**: the ascendant. When no
+  chart can be computed, the report says the latitude changed nothing.
+- **Only the Chinese hour *branch* is computed.** The hour *stem* needs a sexagenary day count
+  this build does not carry, and the tool says so rather than guessing one.
+
+## Time zone, not UTC offset
+
+Birth time is entered as local clock time plus an **IANA time zone**, defaulting to `Asia/Kolkata`.
+The zone is resolved to an offset **for the birth date**, so daylight saving and historical rules
+are honoured rather than assumed away — `Europe/London` resolves to +01:00 for an August birth and
++00:00 for a January one. The resolved offset is shown in the form and echoed in the report, so the
+value actually used is always visible.
+
+That resolution happens in `ui/timezones.js`, deliberately **outside** `engine/`: consulting the
+browser's time-zone database is a lookup against outside data and therefore not pure. The engine
+only ever receives a number of minutes.
+
+## The Vedic natal chart
+
+Given a date, a time, a zone and coordinates, the tool computes a real sidereal chart — the
+astronomy is calculated, not looked up, and there is no ephemeris file and no network call.
+
+**What it computes**: the Moon, the Sun, the mean lunar nodes, and the ascendant (Lagna), each
+placed in its rashi and nakshatra, using the Lahiri ayanamsa.
+
+**What it does not compute, and says so**: the five star planets, houses, aspects, dashas and
+yogas. Nothing on the page draws a conclusion from a body it did not calculate.
+
+**What the chart is *for*** — this is the point of it. Namakarana practice assigns each of the 108
+nakshatra padas a name-initial syllable, and the first syllable of a name is classically drawn from
+the pada the Moon occupied at birth. That is a genuine, sourced test of a **name** against a
+**person**, and it is the only one in this tool that is not numerology. The report shows the
+prescribed syllable, the syllable the business name actually opens with, the mechanical rule used
+to compare them, and the result: exact pada, same nakshatra, consonant-only, or no match. A name
+that does not match is reported **neutral, never unfavourable** — the sources prescribe an
+auspicious initial, they do not declare other initials unlucky.
+
+The chart lords (Moon sign lord, Moon nakshatra lord, ascendant lord) are also compared with the
+business Namank — through the **same** naisargik friendship matrix used everywhere else. No new
+relationship data was introduced for the chart.
+
+Accuracy is stated rather than implied. The Moon is verified against the worked example in Meeus
+chapter 47 to within 0.002°; a pada is 3°20' wide, and when the Moon sits within 0.25° of a
+boundary the tool flags it and names the neighbouring pada instead of asserting one side.
 
 ## Epistemic tags
 
@@ -111,6 +154,7 @@ Every output line carries one of four tags:
 ```
 knowledge_base/   source-cited JSON — the ONLY place meanings live
 engine/           pure functions: zero I/O, zero randomness, fully unit-tested
+ui/timezones.js   the one impure boundary: IANA zone -> offset, kept out of engine/
 ui/               reads engine output and renders it; performs no arithmetic
 tests/            the spec test vectors, bulk-mode tests, knowledge-base integrity tests
 tools/serve.js    a tiny dev server; not part of the published site
@@ -122,7 +166,7 @@ which is what makes every engine function pure and testable in isolation.
 ## Running it
 
 ```bash
-npm test               # 77 tests: arithmetic vectors, disclosures, bulk mode, KB integrity
+npm test               # 114 tests: arithmetic vectors, astronomy, disclosures, bulk, KB integrity
 node tools/serve.js    # then open http://localhost:8000
 ```
 
@@ -147,10 +191,15 @@ The build is not complete until `npm test` passes. It asserts, among other thing
 - that every meaning record carries a `source` that resolves against `sources.json`
 - that every number each system can produce has an entry or is explicitly `unrated`
 - that the engine is deterministic: identical input, byte-identical output
-- that latitude changes nothing — two runs differing only in latitude are byte-identical apart
-  from the disclosure that says so
+- that latitude moves the ascendant and **nothing else** — two runs differing only in latitude are
+  byte-identical apart from the Lagna
 - that a bulk comparison row matches the full single-name result it summarises, cell for cell,
   and that bulk totals are the exact sum of the rows
+- Julian Day against three Meeus worked examples, the Moon against the Meeus chapter 47 example,
+  and the Sun/Moon geometry against two documented eclipses (the total lunar eclipse of
+  2000-01-21 and the total solar eclipse of 1999-08-11)
+- that all 108 nakshatra padas are reachable and each carries a sourced syllable
+- that computing a natal chart changes no numerology result anywhere
 
 ## Sources
 

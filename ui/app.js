@@ -8,6 +8,7 @@
  */
 
 import { loadKb } from './kb.js';
+import { listZones, resolveOffsetMinutes, formatOffset, findZone, defaultZone, COMMON_ZONES, DEFAULT_ZONE } from './timezones.js';
 import {
   analyzeName, analyzePersonalised,
   analyzeNames, analyzePersonalisedNames,
@@ -381,6 +382,95 @@ function loShuBlock(ls) {
     <p class="hint">Complete lines: ${ls.lines.filter((l) => l.complete).map((l) => l.name).join(', ') || 'none'} · empty lines: ${ls.lines.filter((l) => l.empty).map((l) => l.name).join(', ') || 'none'}</p>`;
 }
 
+function natalBlock(natal) {
+  if (!natal) return '';
+  const { chart, nameMatch, lordCompatibility } = natal;
+
+  if (!chart.computed) {
+    return `<div class="subhead">Vedic natal chart ${tag('FACT')}</div>
+      <p class="note flag">${tag(chart.tag)} ${esc(chart.reason)}</p>`;
+  }
+
+  const moon = chart.bodies.moon;
+  const nak = moon.nakshatra;
+
+  const body = (b) => `<tr>
+      <th>${esc(b.label)}</th>
+      <td class="num">${esc(b.formatted)}</td>
+      <td>${esc(b.rashi.name)} <span class="hint">(${esc(b.rashi.english)}, lord ${esc(b.rashi.lord)})</span></td>
+      <td>${b.nakshatra ? esc(b.nakshatra.name) + ' <span class="hint">pada ' + b.nakshatra.pada + '</span>' : '<span class="hint">—</span>'}</td>
+    </tr>`;
+
+  const lagnaRow = chart.lagna.computed
+    ? `<tr>
+        <th>Ascendant (Lagna)</th>
+        <td class="num">${esc(formatDeg(chart.lagna.sidereal))}</td>
+        <td>${esc(chart.lagna.rashi.name)} <span class="hint">(${esc(chart.lagna.rashi.english)}, lord ${esc(chart.lagna.rashi.lord)})</span></td>
+        <td>${esc(chart.lagna.nakshatra.name)} <span class="hint">pada ${chart.lagna.nakshatra.pada}</span></td>
+      </tr>`
+    : '';
+
+  const compat = lordCompatibility && lordCompatibility.entries.length
+    ? `<div class="subhead">Chart lords against the business Namank ${tag('INTERPRETATION')}</div>
+       <div class="tablewrap"><table><thead><tr><th>Chart point</th><th class="c">Relation to Namank ${lordCompatibility.businessNamank}</th><th>Why</th></tr></thead><tbody>
+       ${lordCompatibility.entries.map((e) => `<tr>
+          <th>${esc(e.label)}<br><span class="hint">${esc(e.lord)} → number ${e.lordNumber}</span></th>
+          <td class="c">${verdict(e.relation.classification)} <span class="hint">${esc(e.relation.label)}</span></td>
+          <td>${esc(e.why)}<br><span class="hint">${esc(e.relation.why)}</span> ${cite(e.relation.source)}</td>
+        </tr>`).join('')}
+       </tbody></table></div>
+       <p class="note">${tag('FACT')} ${esc(lordCompatibility.method)}</p>`
+    : '';
+
+  const match = nameMatch ? `
+    <div class="subhead">Namakarana — does the name begin as the tradition prescribes? ${tag(nameMatch.tag)}</div>
+    <p>${verdict(nameMatch.classification)} ${esc(nameMatch.text)} ${cite(nameMatch.source)}</p>
+    <div class="work">Moon in ${esc(nameMatch.prescribed.nakshatra)} pada ${nameMatch.prescribed.pada} → prescribed syllable ${esc(nameMatch.prescribed.syllable)} (${esc(nameMatch.prescribed.devanagari)})
+All four padas of this nakshatra: ${nameMatch.prescribed.allPadas.map((p) => p.pada + '=' + p.roman).join('  ')}
+Name opens with: cluster "${esc(nameMatch.onset ? nameMatch.onset.cluster || '(vowel-initial)' : '—')}" + vowel "${esc(nameMatch.onset ? nameMatch.onset.vowel : '—')}" → compared as "${esc(nameMatch.onset ? nameMatch.onset.onsetUnit : '—')}"${nameMatch.onset && nameMatch.onset.onsetCluster !== nameMatch.onset.onsetUnit ? ' and "' + esc(nameMatch.onset.onsetCluster) + '"' : ''}
+Result: ${esc(nameMatch.level)}${nameMatch.matchedOn ? ' on "' + esc(nameMatch.matchedOn) + '"' : ''}${nameMatch.matchedPada ? ' (pada ' + nameMatch.matchedPada + ')' : ''}</div>
+    <p class="note">${tag('FACT')} <strong>The rule applied:</strong> ${esc(nameMatch.rule)}</p>
+    <p class="note contested">${tag('INTERPRETATION (method-dependent)')} ${esc(nameMatch.adaptationNote)}</p>
+    ${nameMatch.contested ? `<p class="note contested">${tag('TRADITION')} Contested nakshatra: ${esc(nameMatch.contestedNote)}${nameMatch.contestedPositions ? ' Positions for this pada: ' + nameMatch.contestedPositions.map((p) => esc(p.roman) + ' ' + cite(p.source)).join(' vs ') + '.' : ''}</p>` : ''}
+    ${nameMatch.boundaryWarning ? `<p class="note contested">${tag('FACT')} ${esc(nameMatch.boundaryWarning)}</p>` : ''}
+  ` : '';
+
+  return `
+    <div class="subhead">Vedic natal chart — Jyotisha, not numerology ${tag(chart.tag)}</div>
+    <p class="note notused">${tag('FACT')} ${esc(chart.scopeNote)}</p>
+    <div class="work">Birth instant: ${esc(chart.input.dob.year)}-${String(chart.input.dob.month).padStart(2,'0')}-${String(chart.input.dob.day).padStart(2,'0')} ${esc(chart.input.localTime)} local, zone ${esc(chart.input.timeZoneLabel || '—')}, offset ${esc(formatOffset(chart.input.utcOffsetMinutes))}
+Julian Day ${chart.julianDay.toFixed(6)}
+Ayanamsa (${esc(chart.ayanamsa.name)}): ${esc(chart.ayanamsa.formatted)}
+Coordinates: lat ${chart.input.latitude === null ? '—' : esc(chart.input.latitude) + '°'}, lon ${chart.input.longitude === null ? '—' : esc(chart.input.longitude) + '°'}</div>
+    <p class="note ${chart.ayanamsa.contested ? 'contested' : ''}">${tag('TRADITION')} ${esc(chart.ayanamsa.contestedNote)} ${cite(chart.ayanamsa.source)}</p>
+
+    <div class="tablewrap"><table><thead><tr><th>Point</th><th>Sidereal longitude</th><th>Rashi</th><th>Nakshatra</th></tr></thead><tbody>
+      ${body(chart.bodies.moon)}
+      ${body(chart.bodies.sun)}
+      ${body(chart.bodies.rahu)}
+      ${body(chart.bodies.ketu)}
+      ${lagnaRow}
+    </tbody></table></div>
+    <p class="hint">${cite('meeus_astronomical_algorithms')} · Moon accuracy: ${esc(moon.accuracyNote)}</p>
+    ${chart.lagna.computed
+      ? `<p class="note notused">${tag('FACT')} <strong>Why latitude matters:</strong> ${esc(chart.lagna.latitudeNote)} ${esc(chart.lagna.accuracyNote)}</p>`
+      : `<p class="note flag">${tag('FACT')} ${esc(chart.lagna.reason)}</p>`}
+    <p class="note">${tag('FACT')} ${esc(chart.bodies.rahu.limitation)}</p>
+    <p class="note">${tag('FACT')} ${esc(chart.notComputedNote)}</p>
+    ${nak.nearBoundary ? `<p class="note contested">${tag('FACT')} ${esc(nak.boundaryNote)}</p>` : ''}
+    ${match}
+    ${compat}`;
+}
+
+/** Degrees to d° mm' ss" — formatting only; the number came from the engine. */
+function formatDeg(deg) {
+  const d = Math.floor(deg);
+  const mFull = (deg - d) * 60;
+  const m = Math.floor(mFull);
+  const s = Math.round((mFull - m) * 60);
+  return d + '° ' + String(m).padStart(2, '0') + "' " + String(s).padStart(2, '0') + '"';
+}
+
 function personBlock(p, index) {
   const d = p.dobNumbers;
   const cc = p.chineseContext || {};
@@ -434,11 +524,11 @@ Namank: ${p.name.namank.reduced}</div>` : '';
     ${loShuBlock(cc.loShu)}`;
 
   const coords = p.coordinates || {};
-  const coordLine = (coords.latitude !== null || coords.longitude !== null)
-    ? `<p class="hint">Birth coordinates entered:
+  const coordLine = (coords.latitude !== null || coords.longitude !== null || coords.utcOffsetMinutes !== null)
+    ? `<p class="hint">Birth coordinates:
         latitude ${coords.latitude === null ? '—' : esc(coords.latitude) + '°'} ·
         longitude ${coords.longitude === null ? '—' : esc(coords.longitude) + '°'} ·
-        UTC offset ${coords.utcOffsetMinutes === null ? '—' : esc(coords.utcOffsetMinutes) + ' min'}</p>`
+        zone ${esc(p.timeZoneLabel || '—')} → UTC${esc(formatOffset(coords.utcOffsetMinutes))}</p>`
     : '';
 
   return `<div class="card">
@@ -449,6 +539,7 @@ Namank: ${p.name.namank.reduced}</div>` : '';
     ${namePart}
     ${dobPart}
     ${vedicPart}
+    ${natalBlock(p.natal)}
     ${pyPart}
     ${chPart}
     ${chinesePart}
@@ -706,6 +797,12 @@ function readPeople() {
       const n = Number(raw);
       return Number.isFinite(n) ? n : undefined;
     };
+
+    // The zone is resolved to an offset HERE, at the impure boundary. The engine
+    // only ever receives the number.
+    const zone = get('timeZone') || DEFAULT_ZONE;
+    const resolved = resolveOffsetMinutes(zone, dob, get('time'));
+
     return {
       id: 'p' + (i + 1),
       name: get('name'),
@@ -715,15 +812,68 @@ function readPeople() {
       includeName: Boolean(get('includeName')),
       latitude: num('latitude'),
       longitude: num('longitude'),
-      utcOffsetMinutes: num('utcOffsetMinutes')
+      timeZone: zone,
+      timeZoneLabel: resolved.ok ? resolved.label : zone,
+      utcOffsetMinutes: resolved.ok ? resolved.minutes : undefined
     };
   });
+}
+
+/** Fill a person card's zone dropdown and keep its resolved-offset readout live. */
+function wirePersonZone(card) {
+  const select = $('[data-tzselect]', card);
+  if (!select || select.options.length) return;
+
+  const zones = listZones();
+  const frag = document.createDocumentFragment();
+
+  const mkOption = (z) => {
+    const opt = document.createElement('option');
+    opt.value = z;
+    opt.textContent = z.replace(/_/g, ' ');
+    return opt;
+  };
+
+  // A short "common" group first, then everything the runtime knows.
+  const common = COMMON_ZONES.map((z) => findZone(z, zones)).filter(Boolean);
+  if (common.length) {
+    const group = document.createElement('optgroup');
+    group.label = 'Common';
+    for (const z of common) group.appendChild(mkOption(z));
+    frag.appendChild(group);
+  }
+  const all = document.createElement('optgroup');
+  all.label = 'All time zones';
+  for (const z of zones) all.appendChild(mkOption(z));
+  frag.appendChild(all);
+
+  select.appendChild(frag);
+  select.value = defaultZone(zones);
+
+  const readout = $('[data-tzresolved] .work', card);
+  const update = () => {
+    const dobRaw = $('[data-f="dob"]', card).value;
+    const time = $('[data-f="time"]', card).value;
+    if (!dobRaw) { readout.textContent = 'enter a date to resolve'; return; }
+    const [y, m, d] = dobRaw.split('-').map(Number);
+    const r = resolveOffsetMinutes(select.value, { year: y, month: m, day: d }, time || '12:00');
+    readout.textContent = r.ok
+      ? 'UTC' + r.offsetText + '  (' + r.minutes + ' min)  ' + r.label
+      : 'not resolved — ' + r.reason;
+  };
+
+  select.addEventListener('change', update);
+  $('[data-f="dob"]', card).addEventListener('change', update);
+  $('[data-f="time"]', card).addEventListener('change', update);
+  update();
 }
 
 function addPerson() {
   const tpl = $('#personTpl');
   const node = tpl.content.cloneNode(true);
   $('#peopleList').appendChild(node);
+  const cards = $$('[data-person]');
+  wirePersonZone(cards[cards.length - 1]);
   renumberPeople();
 }
 

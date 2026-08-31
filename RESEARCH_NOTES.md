@@ -118,25 +118,92 @@ values: 1990 male 1, 1990 female 8, 2000 male 9, 2000 female 6.
 sourced, so the tool reports which lines are complete or empty as a FACT and prints "no sourced
 interpretation available" for the reading.
 
+## Nakshatras and the natal layer (added 2026-08-31)
+
+**Pada syllables** — two sources were fetched and compared: the drikpanchang Swar Siddhanta table
+(a dedicated 108-pada list, given in Devanagari with romanisation) and the Wikipedia list of
+nakshatras. They agree on 26 of the 27 nakshatras.
+
+**Contested — Shravana.** The two disagree outright: drikpanchang gives Khi / Khu / Khe / Kho,
+Wikipedia gives Ju / Je / Jo / Gha. Both are stored, the record is flagged `contested`, and the
+matcher accepts **either** source's syllable rather than picking a winner.
+
+The sources also romanise the same Devanagari differently (Laa/La, Lee/Li, Vi/Vee). Every spelling
+is kept in a `match` array so a name does not fail on one source's transliteration choice.
+
+**Decision — the Latin matching rule is stated, not hidden.** The prescribed syllables are
+Devanagari and a romanised brand name has no reliable syllabification. The tool reads the leading
+consonant cluster and first vowel, treats ch/chh/sh/th/ph/bh/dh/gh/jh/kh/ng/ny as single sounds,
+and compares both "consonant unit + vowel" and "full cluster + vowel" — so *Shravan* matches on
+`sha` as well as `shra`. That rule is printed on screen next to every result and the whole
+comparison is tagged `INTERPRETATION (method-dependent)`.
+
+**Decision — a non-matching name is neutral, not unfavourable.** The sources prescribe an
+auspicious initial; they do not declare other initials unlucky. Reporting "no match" as
+unfavourable would be inventing a judgement the tradition does not make.
+
+**Ayanamsa** — Lahiri (Chitrapaksha), J2000.0 value 23.853222° with the published precession
+polynomial. Flagged contested: authorities differ by one to three arcseconds at J2000, and other
+schools (Raman, KP, Fagan-Bradley) differ by a degree or more, which can move a boundary-sitting
+Moon into the next pada.
+
+**Astronomy — verified, not asserted.** Every formula is from Meeus. The implementation was checked
+against outside reference points before anything was built on top of it:
+
+| Check | Result |
+|---|---|
+| Julian Day, three Meeus worked examples | exact |
+| Moon, Meeus ch. 47 example (1992-04-12) | 133.160617° vs 133.162655° — off by 0.002°, being the omitted nutation and aberration |
+| Sun, Meeus ch. 25 example | within 0.001° |
+| Total lunar eclipse 2000-01-21 | Moon–Sun separation 179.99° |
+| Total solar eclipse 1999-08-11 | Moon–Sun separation 0.07° |
+| March 2000 equinox | Sun at tropical 0.012° |
+| GMST at J2000 | 99.9678° (6h 39m 52s) |
+| Lahiri ayanamsa 2026 | 24°13' vs published ≈24°14' |
+
+A further sanity check on the reference chart used in the tests: for 15 August 1990 the sidereal
+Sun comes out in Cancer, which is right — it does not enter Leo until about 17 August.
+
+All of these are in the test suite, so a regression in the astronomy fails the build rather than
+quietly shifting someone's nakshatra.
+
+**Deliberately not computed**: the five star planets, houses, aspects, dashas, yogas, and the hour
+stem. Each absence is printed rather than papered over.
+
 ---
 
 ## Deviations from the build spec, and why
 
-Three, all disclosed in the app itself:
+Five, all disclosed in the app itself:
 
 1. **Birth location is latitude and longitude, not a place name.** §7 asks for "text with
    geocode"; §10 forbids runtime network calls. Those conflict, and network silence won: the tool
-   takes coordinates directly, so there is nothing to geocode. Of the two coordinates only
-   **longitude** feeds a calculation — the mean-solar-time correction to the Ba Zi hour branch.
-   **Latitude is used by nothing in this build**, and the applicability matrix marks it "not used"
-   under all four systems rather than implying otherwise. A test asserts that two runs differing
-   only in latitude produce byte-identical numbers.
+   takes coordinates directly, so there is nothing to geocode.
 
-2. **A gender field was added to the person card.** §3.4 requires the Kua number, and the
+2. **A Vedic natal layer was added, and it is what makes latitude matter.** §5 correctly states
+   that classical Ank Jyotish uses neither time nor place — and that is still true of the Mulank,
+   Bhagyank and Namank numbers, which are unchanged. But Jyotisha proper does need both, and
+   without a chart there was no sourced way to test a *name* against a *person* outside
+   numerology. The natal layer supplies exactly one: the namakarana syllable of the Moon's
+   nakshatra pada. Latitude is consumed by precisely one calculation in the whole tool, the
+   ascendant, and a test asserts that changing latitude moves the Lagna and nothing else.
+
+   The layer is kept strictly separate: it is labelled Jyotisha, it carries its own verdict row,
+   and a test asserts that computing a chart changes no numerology number anywhere.
+
+3. **Time zone rather than UTC offset.** An offset is not a property of a place, it is a property
+   of a place on a date. Asking for a zone and resolving it against the birth date gets daylight
+   saving and historical rules right. The resolution uses the browser's own time-zone database and
+   therefore is not pure, so it lives in `ui/timezones.js`, outside `engine/`; the engine receives
+   only a number. One practical wrinkle found in testing: runtimes disagree about zone spellings —
+   the browser used here offers `Asia/Calcutta` and not `Asia/Kolkata` — so the picker resolves
+   aliases rather than silently falling back to the wrong default.
+
+4. **A gender field was added to the person card.** §3.4 requires the Kua number, and the
    published Kua formula branches on gender, which §7's card did not include. The field is
    optional; without it the tool prints that the Kua number was not computed rather than
    picking a branch.
 
-3. **Only the Ba Zi hour *branch* is computed, not the full pillar.** The hour stem is derived
+5. **Only the Ba Zi hour *branch* is computed, not the full pillar.** The hour stem is derived
    from the day stem, which needs a sexagenary day count this build does not carry. The tool
    reports the branch and says plainly that the stem is not computed.
