@@ -124,10 +124,13 @@ interpretation available" for the reading.
 
 Three, all disclosed in the app itself:
 
-1. **Place of birth is not geocoded.** §7 asks for "text with geocode"; §10 forbids runtime
-   network calls. Those conflict. Network silence won: place is a free-text field, and the
-   true-solar-time correction is applied only if the user supplies a longitude and UTC offset.
-   The tool states that a typed place name changed nothing.
+1. **Birth location is latitude and longitude, not a place name.** §7 asks for "text with
+   geocode"; §10 forbids runtime network calls. Those conflict, and network silence won: the tool
+   takes coordinates directly, so there is nothing to geocode. Of the two coordinates only
+   **longitude** feeds a calculation — the mean-solar-time correction to the Ba Zi hour branch.
+   **Latitude is used by nothing in this build**, and the applicability matrix marks it "not used"
+   under all four systems rather than implying otherwise. A test asserts that two runs differing
+   only in latitude produce byte-identical numbers.
 
 2. **A gender field was added to the person card.** §3.4 requires the Kua number, and the
    published Kua formula branches on gender, which §7's card did not include. The field is

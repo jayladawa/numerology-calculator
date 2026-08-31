@@ -68,7 +68,7 @@
     ],
     "true_solar_time": {
       "rule": "Classical practice corrects clock time to local true solar time. The mean-time part of that correction is 4 minutes per degree of longitude away from the meridian of the clock time zone.",
-      "implementation": "The tool applies this correction ONLY when the user supplies a longitude and a UTC offset. Place of birth entered as free text alone performs no correction, and the tool says so. There is no runtime geocoding: the spec forbids network calls, so a typed place name cannot be resolved to coordinates.",
+      "implementation": "The tool applies this correction ONLY when the user supplies a longitude and a UTC offset. Birth location is entered as latitude and longitude rather than as a place name, because the spec forbids network calls and the tool therefore cannot geocode. Of the two coordinates only LONGITUDE enters this formula; latitude is used by nothing in this tool, and the tool states that plainly rather than implying it mattered.",
       "equation_of_time_note": "The equation-of-time component (up to about 16 minutes) is not applied. The tool discloses this rather than implying a precision it does not have.",
       "source": "astroccult_kua"
     }

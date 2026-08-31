@@ -371,7 +371,7 @@ export function hourBranch(timeHHMM, ctx, solarOpts = {}) {
       '° against the zone meridian ' + zoneMeridian.toFixed(2) + '° gives ' +
       correctionMinutes.toFixed(1) + ' minutes. The equation of time (up to about 16 minutes) is NOT applied.';
   } else {
-    correctionNote = 'No true-solar-time correction was applied. A typed place name cannot be resolved to coordinates: this tool makes no network calls, so it does not geocode. Supply a longitude and UTC offset to apply the correction.';
+    correctionNote = 'No true-solar-time correction was applied. Supply BOTH a longitude and a UTC offset to apply it. Birth location is taken as coordinates rather than a place name because this tool makes no network calls and therefore cannot geocode; latitude plays no part in this correction.';
   }
 
   const adjusted = ((Math.round(clockMinutes + correctionMinutes) % 1440) + 1440) % 1440;

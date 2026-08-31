@@ -44,13 +44,30 @@ come back "rated in 2 of 4 systems".
 
 ## The two tabs
 
-**Tab 1 — Generic name check.** One field: the business name. No personal data is used or needed.
+**Tab 1 — Generic name check.** Paste the business name. No personal data is used or needed.
 Returns the per-system standing of the name itself.
 
-**Tab 2 — Personalised check.** One card per owner (name, date of birth, time, place, gender)
-plus the business name. Each card has an *"Include this person's name in the analysis"* toggle,
-off by default. Returns each owner's result independently, then a combined tally that states
-plainly when the name is favourable for one owner and unfavourable for another.
+**Tab 2 — Personalised check.** One card per owner (name, date of birth, time, coordinates,
+gender) plus the business name. Each card has an *"Include this person's name in the analysis"*
+toggle, off by default. Returns each owner's result independently, then a combined tally that
+states plainly when the name is favourable for one owner and unfavourable for another.
+
+## Bulk mode
+
+Both tabs accept **one name per line**. Paste a shortlist and you get a comparison table instead
+of a single report — same engine, run once per name:
+
+- Every cell is read straight out of that name's full result, so a row can never disagree with
+  the detail panel beneath it. A test asserts exactly that.
+- The full working for every name is still there, collapsed under the table.
+- Sort by input order (the default — nothing is implicitly ranked), by name, by most favourable
+  systems, or by the composite. Sorting by the composite sorts by an **opinion**, and the control
+  says so.
+- **Download CSV** exports every column, including the per-owner Vedic verdicts in Tab 2.
+- Blank lines, duplicates (case- and whitespace-insensitive) and anything past the 250-name limit
+  are dropped — and each is counted and disclosed, never silently absorbed into a total.
+
+A single line behaves exactly as before, so nothing is lost by pasting one name.
 
 ## Which inputs each system actually uses
 
@@ -64,15 +81,20 @@ silently ignoring what you typed.
 | Person's name *(toggle)* | yes | yes | yes | context |
 | Date of birth | **not used** | Life Path only | Mulank + Bhagyank | zodiac / Kua / Lo Shu |
 | Time of birth | **not used** | **not used** | **not used** | only for the Ba Zi hour branch |
-| Place of birth | **not used** | **not used** | **not used** | only for true-solar-time correction |
+| Latitude | **not used** | **not used** | **not used** | **not used** |
+| Longitude | **not used** | **not used** | **not used** | only for true-solar-time correction |
 
-Two deliberate honesty notes on that last row:
+Three deliberate honesty notes on those rows:
 
-- **Place is not geocoded.** The spec forbids runtime network calls, so a typed place name cannot
-  be resolved to coordinates. Supply a longitude and UTC offset if you want the true-solar-time
-  correction; otherwise the tool says the place changed nothing.
+- **Birth location is coordinates, not a place name.** The spec forbids runtime network calls, so
+  the tool cannot geocode and does not pretend to.
+- **Latitude is used by nothing.** It is accepted so a birth location can be recorded in full, but
+  the mean-solar-time correction depends on longitude alone and this tool computes no chart that
+  would need a latitude. Every report that receives one says so. There is a test asserting that two
+  runs differing only in latitude produce identical numbers.
 - **Only the hour *branch* is computed.** The hour *stem* needs a sexagenary day count this build
-  does not carry, and the tool says so rather than guessing one.
+  does not carry, and the tool says so rather than guessing one. Longitude without a time of birth,
+  or without a UTC offset, changes nothing — and each of those cases is disclosed too.
 
 ## Epistemic tags
 
@@ -90,7 +112,7 @@ Every output line carries one of four tags:
 knowledge_base/   source-cited JSON — the ONLY place meanings live
 engine/           pure functions: zero I/O, zero randomness, fully unit-tested
 ui/               reads engine output and renders it; performs no arithmetic
-tests/            the spec's test vectors plus knowledge-base integrity tests
+tests/            the spec test vectors, bulk-mode tests, knowledge-base integrity tests
 tools/serve.js    a tiny dev server; not part of the published site
 ```
 
@@ -100,7 +122,7 @@ which is what makes every engine function pure and testable in isolation.
 ## Running it
 
 ```bash
-npm test               # 55 tests: arithmetic vectors + knowledge-base integrity
+npm test               # 77 tests: arithmetic vectors, disclosures, bulk mode, KB integrity
 node tools/serve.js    # then open http://localhost:8000
 ```
 
@@ -125,6 +147,10 @@ The build is not complete until `npm test` passes. It asserts, among other thing
 - that every meaning record carries a `source` that resolves against `sources.json`
 - that every number each system can produce has an entry or is explicitly `unrated`
 - that the engine is deterministic: identical input, byte-identical output
+- that latitude changes nothing — two runs differing only in latitude are byte-identical apart
+  from the disclosure that says so
+- that a bulk comparison row matches the full single-name result it summarises, cell for cell,
+  and that bulk totals are the exact sum of the rows
 
 ## Sources
 

@@ -8,7 +8,11 @@
  */
 
 import { loadKb } from './kb.js';
-import { analyzeName, analyzePersonalised } from '../engine/analyze.js';
+import {
+  analyzeName, analyzePersonalised,
+  analyzeNames, analyzePersonalisedNames,
+  parseNameList, BULK_LIMIT
+} from '../engine/analyze.js';
 
 let KB = null;
 
@@ -117,7 +121,7 @@ function renderMatrix() {
 
   $('#matrixHere').innerHTML =
     '<div class="tablewrap"><table><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
-    '<p class="note notused">' + tag('FACT') + ' ' + esc(m.time_place_disclosure) + '</p>';
+    '<p class="note notused">' + tag('FACT') + ' ' + esc(m.time_location_disclosure) + '</p>';
 }
 
 function renderSources() {
@@ -429,9 +433,18 @@ Namank: ${p.name.namank.reduced}</div>` : '';
       : `<p class="note">${tag('FACT')} ${esc(cc.hourBranch.reason)}</p>`) : ''}
     ${loShuBlock(cc.loShu)}`;
 
+  const coords = p.coordinates || {};
+  const coordLine = (coords.latitude !== null || coords.longitude !== null)
+    ? `<p class="hint">Birth coordinates entered:
+        latitude ${coords.latitude === null ? '—' : esc(coords.latitude) + '°'} ·
+        longitude ${coords.longitude === null ? '—' : esc(coords.longitude) + '°'} ·
+        UTC offset ${coords.utcOffsetMinutes === null ? '—' : esc(coords.utcOffsetMinutes) + ' min'}</p>`
+    : '';
+
   return `<div class="card">
     <h2>${esc(p.displayName)} <span class="hint">(person ${index + 1})</span></h2>
     <p>${Object.keys(p.verdicts).map((k) => esc(k) + ' ' + verdict(p.verdicts[k])).join(' &nbsp; ')}</p>
+    ${coordLine}
     ${p.disclosures.map((x) => `<p class="note flag">${tag(x.tag)} ${esc(x.text)}</p>`).join('')}
     ${namePart}
     ${dobPart}
@@ -466,6 +479,212 @@ function renderPersonal(res) {
     </div>`;
 }
 
+/* --------------------------------------------------------------- bulk view */
+
+/** Sort comparison rows. Input order is the default: nothing is implicitly ranked. */
+function sortRows(rows, mode) {
+  const copy = rows.slice();
+  if (mode === 'favourable') {
+    copy.sort((a, b) =>
+      b.counts.favourable - a.counts.favourable ||
+      a.counts.unfavourable - b.counts.unfavourable ||
+      a.index - b.index);
+  } else if (mode === 'composite') {
+    copy.sort((a, b) => (b.composite ?? -1) - (a.composite ?? -1) || a.index - b.index);
+  } else if (mode === 'name') {
+    copy.sort((a, b) => a.analysed.localeCompare(b.analysed) || a.index - b.index);
+  }
+  return copy;
+}
+
+function compareCell(numbers, verdictKey) {
+  return '<td class="c"><span class="num">' + esc(numbers) + '</span><br>' + verdict(verdictKey) + '</td>';
+}
+
+function compareTable(rows, opts = {}) {
+  const ownerCols = Boolean(opts.owners && opts.owners.length);
+
+  const head = '<tr>' +
+    '<th>Name</th>' +
+    '<th class="c">Chaldean<br><span class="hint">compound → digit</span></th>' +
+    '<th class="c">Pythagorean<br><span class="hint">expression</span></th>' +
+    '<th class="c">Vedic<br><span class="hint">Namank</span></th>' +
+    '<th class="c">Chinese<br><span class="hint">81: Py / Ch</span></th>' +
+    (ownerCols ? '<th class="c">Vedic, per owner</th>' : '') +
+    '<th class="c">Systems rated</th>' +
+    '<th class="c">Composite<br><span class="tag opinion">OPINION</span></th>' +
+    '</tr>';
+
+  const body = rows.map((r) => {
+    const owners = ownerCols
+      ? '<td class="c">' + esc(r.ownerScope) + '<br>' +
+        r.perOwner.map((o) => '<span class="hint">' + esc(o.person) + '</span> ' + verdict(o.vedic)).join('<br>') +
+        (r.ownerConflict ? '<br><span class="tag opinion">conflict</span>' : '') +
+        '</td>'
+      : '';
+
+    return '<tr>' +
+      '<td class="rowname">' + esc(r.analysed) +
+        (r.suffixesRemoved.length ? '<small>suffix removed: ' + esc(r.suffixesRemoved.join(', ')) + '</small>' : '') +
+        (r.analysed !== r.input ? '<small>typed: ' + esc(r.input) + '</small>' : '') +
+      '</td>' +
+      compareCell(r.chaldean.compound + ' → ' + r.chaldean.reduced, r.chaldean.verdict) +
+      compareCell(r.pythagorean.expression, r.pythagorean.verdict) +
+      compareCell(r.vedic.namank + (r.vedic.planet ? ' · ' + r.vedic.planet : ''), r.vedic.verdict) +
+      compareCell(r.chinese.pythagoreanMethod + ' / ' + r.chinese.chaldeanMethod, r.chinese.verdict) +
+      owners +
+      '<td class="c num">' + r.ratedSystems + ' of 4</td>' +
+      '<td class="c num">' + (r.composite === null ? '—' : r.composite) + '</td>' +
+      '</tr>';
+  }).join('');
+
+  return '<div class="tablewrap"><table class="compare"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
+}
+
+function nameDetail(res, row, innerHtml) {
+  return '<details class="namedetail"><summary>' +
+    '<strong>' + esc(row.analysed) + '</strong>' +
+    verdict(row.chaldean.verdict === 'unrated' ? 'unrated' : row.chaldean.verdict) +
+    '<span class="hint">' + esc(row.summary) + '</span>' +
+    '</summary><div class="inner">' + innerHtml + '</div></details>';
+}
+
+function bulkNotes(list) {
+  if (!list || !list.length) return '';
+  return list.map((n) => '<p class="note ' + (TAG_CLASS(n.tag) === 'opinion' ? 'contested' : '') + '">' +
+    tag(n.tag) + ' ' + esc(n.text) + '</p>').join('');
+}
+
+let CSV_STATE = { rows: [], owners: [], filename: 'numerology-comparison.csv' };
+
+function toCsv(rows, owners) {
+  const header = ['#', 'Name as typed', 'Name analysed', 'Suffix removed',
+    'Chaldean compound', 'Chaldean digit', 'Chaldean verdict', 'Chaldean compound title',
+    'Pythagorean expression', 'Pythagorean soul urge', 'Pythagorean personality', 'Pythagorean verdict',
+    'Vedic namank', 'Vedic ruling planet', 'Vedic verdict',
+    'Chinese 81 (Pythagorean-sum)', 'Chinese 81 (Chaldean-sum)', 'Chinese rating (Py)', 'Chinese rating (Ch)', 'Chinese methods agree', 'Chinese verdict',
+    'Systems rated (of 4)', 'Composite (OPINION)', 'Summary'];
+
+  if (owners && owners.length) {
+    header.push('Vedic favourable for', 'Vedic unfavourable for', 'Owner conflict');
+  }
+
+  const cell = (v) => {
+    const s = v === null || v === undefined ? '' : String(v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+
+  const lines = [header.map(cell).join(',')];
+  for (const r of rows) {
+    const line = [
+      r.index + 1, r.input, r.analysed, r.suffixesRemoved.join(' | '),
+      r.chaldean.compound, r.chaldean.reduced, r.chaldean.verdict, r.chaldean.title || '',
+      r.pythagorean.expression, r.pythagorean.soulUrge, r.pythagorean.personality, r.pythagorean.verdict,
+      r.vedic.namank, r.vedic.planet || '', r.vedic.verdict,
+      r.chinese.pythagoreanMethod, r.chinese.chaldeanMethod, r.chinese.ratingPythagorean || '',
+      r.chinese.ratingChaldean || '', r.chinese.methodsAgree ? 'yes' : 'no', r.chinese.verdict,
+      r.ratedSystems, r.composite === null ? '' : r.composite, r.summary
+    ];
+    if (owners && owners.length) {
+      line.push((r.vedicFavourableFor || []).join(' | '), (r.vedicUnfavourableFor || []).join(' | '),
+        r.ownerConflict ? 'yes' : 'no');
+    }
+    lines.push(line.map(cell).join(','));
+  }
+  return lines.join('\r\n');
+}
+
+function downloadCsv() {
+  const csv = toCsv(CSV_STATE.rows, CSV_STATE.owners);
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = CSV_STATE.filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/** Wire the sort control and CSV button of a freshly rendered bulk block. */
+function wireBulkControls(container, rows, renderTable, owners) {
+  const sel = $('[data-sort]', container);
+  const host = $('[data-comparehost]', container);
+  if (sel && host) {
+    sel.onchange = () => { host.innerHTML = renderTable(sortRows(rows, sel.value)); };
+  }
+  const btn = $('[data-csv]', container);
+  if (btn) {
+    CSV_STATE = { rows, owners: owners || [], filename: CSV_STATE.filename };
+    btn.onclick = downloadCsv;
+  }
+}
+
+function renderGenericBulk(bulk, parse) {
+  const html = `
+  <div class="card">
+    <h2>${bulk.count} names compared</h2>
+    ${bulkNotes(parse.notes)}
+    <div class="bulkbar">
+      <label>Sort:
+        <select data-sort>
+          <option value="input">as entered</option>
+          <option value="name">by name</option>
+          <option value="favourable">most favourable systems first</option>
+          <option value="composite">by composite (an OPINION)</option>
+        </select>
+      </label>
+      <div class="spacer"></div>
+      <button class="btn small" type="button" data-csv>Download CSV</button>
+    </div>
+    <div data-comparehost>${compareTable(bulk.rows)}</div>
+    ${bulkNotes(bulk.columnNotes)}
+    <div class="subhead">Across all ${bulk.count} names ${tag('FACT')}</div>
+    <p class="hint">System verdicts issued in total — favourable ${bulk.totals.favourable} ·
+      mixed ${bulk.totals.mixed} · neutral ${bulk.totals.neutral} ·
+      unfavourable ${bulk.totals.unfavourable} · unrated ${bulk.totals.unrated}
+      (out of ${bulk.count * 4} name-system pairs).</p>
+  </div>
+
+  <div class="card">
+    <h2>Full working for each name</h2>
+    <p class="hint">Every name below carries the same complete report a single-name check produces.</p>
+    ${bulk.results.map((res, i) => nameDetail(res, bulk.rows[i], renderGeneric(res))).join('')}
+  </div>`;
+  return html;
+}
+
+function renderPersonalBulk(bulk, parse) {
+  return `
+  <div class="card">
+    <h2>${bulk.count} names compared against ${bulk.people.length} owner${bulk.people.length === 1 ? '' : 's'}</h2>
+    <p class="hint">Owners: ${esc(bulk.people.join(', '))}</p>
+    ${bulkNotes(parse.notes)}
+    <div class="bulkbar">
+      <label>Sort:
+        <select data-sort>
+          <option value="input">as entered</option>
+          <option value="name">by name</option>
+          <option value="favourable">most favourable systems first</option>
+          <option value="composite">by composite (an OPINION)</option>
+        </select>
+      </label>
+      <div class="spacer"></div>
+      <button class="btn small" type="button" data-csv>Download CSV</button>
+    </div>
+    <div data-comparehost>${compareTable(bulk.rows, { owners: bulk.people })}</div>
+    ${bulkNotes(bulk.columnNotes)}
+    ${bulk.rows.filter((r) => r.ownerConflict).map((r) =>
+      `<p class="note contested">${tag('INTERPRETATION')} <strong>${esc(r.analysed)}:</strong> ${esc(r.ownerConflictNote)}</p>`).join('')}
+  </div>
+
+  <div class="card">
+    <h2>Full working for each name</h2>
+    <p class="hint">Each name below carries its own complete per-owner report.</p>
+    ${bulk.results.map((res, i) => nameDetail(res.business, bulk.rows[i], renderPersonal(res))).join('')}
+  </div>`;
+}
+
 /* ------------------------------------------------------------------ wiring */
 
 function readPeople() {
@@ -481,18 +700,22 @@ function readPeople() {
       const [y, m, d] = dobRaw.split('-').map(Number);
       if (y && m && d) dob = { year: y, month: m, day: d };
     }
-    const lon = get('longitude');
-    const utc = get('utcOffsetMinutes');
+    const num = (f) => {
+      const raw = get(f);
+      if (raw === '' || raw === null || raw === undefined) return undefined;
+      const n = Number(raw);
+      return Number.isFinite(n) ? n : undefined;
+    };
     return {
       id: 'p' + (i + 1),
       name: get('name'),
       dob,
       time: get('time'),
-      place: get('place'),
       gender: get('gender') || null,
       includeName: Boolean(get('includeName')),
-      longitude: lon === '' ? undefined : Number(lon),
-      utcOffsetMinutes: utc === '' ? undefined : Number(utc)
+      latitude: num('latitude'),
+      longitude: num('longitude'),
+      utcOffsetMinutes: num('utcOffsetMinutes')
     };
   });
 }
@@ -554,29 +777,65 @@ async function main() {
   addPerson();
   $('#addPerson').onclick = addPerson;
 
+  wireCounter('#genericName', '#genericCount');
+  wireCounter('#personalName', '#personalCount');
+
   $('#genericForm').onsubmit = (e) => {
     e.preventDefault();
-    const name = $('#genericName').value.trim();
-    if (!name) return;
-    const res = analyzeName(name, KB, {
+    const parse = parseNameList($('#genericName').value, { limit: BULK_LIMIT });
+    if (!parse.names.length) return;
+    const options = {
       includeLegalSuffix: $('#genericSuffix').checked,
       yRule: $('#genericY').value
-    });
-    $('#genericResult').innerHTML = renderGeneric(res);
-    $('#genericResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    const host = $('#genericResult');
+
+    if (parse.names.length === 1) {
+      host.innerHTML = bulkNotes(parse.notes) + renderGeneric(analyzeName(parse.names[0], KB, options));
+    } else {
+      const bulk = analyzeNames(parse.names, KB, options);
+      CSV_STATE.filename = 'numerology-names-' + bulk.count + '.csv';
+      host.innerHTML = renderGenericBulk(bulk, parse);
+      wireBulkControls(host, bulk.rows, (rows) => compareTable(rows), []);
+    }
+    host.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   $('#personalForm').onsubmit = (e) => {
     e.preventDefault();
-    const name = $('#personalName').value.trim();
-    if (!name) return;
+    const parse = parseNameList($('#personalName').value, { limit: BULK_LIMIT });
+    if (!parse.names.length) return;
     const people = readPeople();
-    const res = analyzePersonalised(name, people, KB, {
-      includeLegalSuffix: $('#personalSuffix').checked
-    });
-    $('#personalResult').innerHTML = renderPersonal(res);
-    $('#personalResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const options = { includeLegalSuffix: $('#personalSuffix').checked };
+    const host = $('#personalResult');
+
+    if (parse.names.length === 1) {
+      host.innerHTML = bulkNotes(parse.notes) +
+        renderPersonal(analyzePersonalised(parse.names[0], people, KB, options));
+    } else {
+      const bulk = analyzePersonalisedNames(parse.names, people, KB, options);
+      CSV_STATE.filename = 'numerology-names-owners-' + bulk.count + '.csv';
+      host.innerHTML = renderPersonalBulk(bulk, parse);
+      wireBulkControls(host, bulk.rows, (rows) => compareTable(rows, { owners: bulk.people }), bulk.people);
+    }
+    host.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+}
+
+/** Live "n names" hint under a bulk textarea. Counting only — no analysis. */
+function wireCounter(textareaSel, labelSel) {
+  const ta = $(textareaSel);
+  const label = $(labelSel);
+  if (!ta || !label) return;
+  const update = () => {
+    const parse = parseNameList(ta.value, { limit: BULK_LIMIT });
+    const bits = [parse.names.length + (parse.names.length === 1 ? ' name' : ' names')];
+    if (parse.duplicates) bits.push(parse.duplicates + ' duplicate(s) will be dropped');
+    if (parse.truncated) bits.push('over the ' + BULK_LIMIT + '-name limit — ' + parse.droppedForLimit + ' will not be analysed');
+    label.textContent = bits.join(' · ');
+  };
+  ta.addEventListener('input', update);
+  update();
 }
 
 main();

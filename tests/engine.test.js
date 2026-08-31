@@ -348,11 +348,19 @@ test('analyzeName produces per-system panels, findings and a tally', () => {
 test('Every system panel prints an explicit "does not use" line where the matrix says so', () => {
   const res = analyzeName('Origin', kb, {});
   const chal = res.systems.chaldean.notUsed.map((n) => n.input);
-  assert.deepEqual(chal.sort(), ['dob', 'place', 'time']);
+  assert.deepEqual(chal.sort(), ['dob', 'latitude', 'longitude', 'time']);
   assert.match(res.systems.chaldean.notUsed[0].text, /does not use/);
 
   const py = res.systems.pythagorean.notUsed.map((n) => n.input).sort();
-  assert.deepEqual(py, ['place', 'time']);
+  assert.deepEqual(py, ['latitude', 'longitude', 'time']);
+
+  // Latitude must be marked unused by EVERY system, Chinese included.
+  for (const sys of ['chaldean', 'pythagorean', 'vedic', 'chinese']) {
+    assert.ok(res.systems[sys].notUsed.some((n) => n.input === 'latitude'),
+      sys + ' must state that it does not use latitude');
+  }
+  // Chinese is the only system that can use longitude, and only conditionally.
+  assert.equal(res.systems.chinese.notUsed.some((n) => n.input === 'longitude'), false);
 });
 
 test('An out-of-range compound number returns the refusal text, never a guess', () => {
@@ -398,15 +406,54 @@ test('Personalised run: name toggle on adds the person Namank', () => {
   assert.equal(p.vedicCompatibility.entries.length, 3);
 });
 
-test('Time and place entered but unused are disclosed, not silently absorbed', () => {
+test('Time and coordinates entered but unused are disclosed, not silently absorbed', () => {
   const res = analyzePersonalised('Origin', [{
     id: 'p1', name: 'Asha', dob: { year: 1990, month: 8, day: 15 },
-    time: '11:30', place: 'Mumbai', gender: 'female', includeName: false
+    time: '11:30', latitude: 19.076, longitude: 72.8777, utcOffsetMinutes: 330,
+    gender: 'female', includeName: false
   }], kb, {});
   const p = res.people[0];
   assert.ok(p.disclosures.some((d) => /not used by the Chaldean, Pythagorean or Vedic/.test(d.text)));
-  assert.ok(p.disclosures.some((d) => /cannot turn a place name into coordinates/.test(d.text)));
+  assert.ok(p.disclosures.some((d) => /no system in this tool uses it/.test(d.text)),
+    'latitude must be disclosed as unused by everything');
+  assert.equal(p.coordinates.latitude, 19.076);
+  assert.equal(p.coordinates.longitude, 72.8777);
   assert.equal(p.chineseContext.hourBranch.computed, true);
+  assert.match(p.chineseContext.hourBranch.correctionNote, /True-solar-time correction applied/);
+});
+
+test('Latitude changes nothing: two runs differing only in latitude are identical apart from the disclosure', () => {
+  const base = {
+    id: 'p1', name: 'Asha', dob: { year: 1990, month: 8, day: 15 },
+    time: '11:30', longitude: 72.8777, utcOffsetMinutes: 330,
+    gender: 'female', includeName: true
+  };
+  const a = analyzePersonalised('Origin', [{ ...base, latitude: 19.076 }], kb, {});
+  const b = analyzePersonalised('Origin', [{ ...base, latitude: -33.87 }], kb, {});
+
+  const strip = (res) => {
+    const p = { ...res.people[0] };
+    delete p.disclosures;
+    delete p.coordinates;
+    return JSON.stringify(p);
+  };
+  assert.equal(strip(a), strip(b), 'latitude must not influence any computed value');
+  assert.notEqual(a.people[0].coordinates.latitude, b.people[0].coordinates.latitude);
+});
+
+test('Longitude without a time, and longitude without a UTC offset, are both disclosed', () => {
+  const noTime = analyzePersonalised('Origin', [{
+    id: 'p1', name: 'Asha', dob: { year: 1990, month: 8, day: 15 },
+    longitude: 72.8777, utcOffsetMinutes: 330, includeName: false
+  }], kb, {});
+  assert.ok(noTime.people[0].disclosures.some((d) => /no time of birth was/.test(d.text)));
+
+  const noOffset = analyzePersonalised('Origin', [{
+    id: 'p1', name: 'Asha', dob: { year: 1990, month: 8, day: 15 },
+    time: '11:30', longitude: 72.8777, includeName: false
+  }], kb, {});
+  assert.ok(noOffset.people[0].disclosures.some((d) => /no UTC offset was/.test(d.text)));
+  assert.match(noOffset.people[0].chineseContext.hourBranch.correctionNote, /No true-solar-time correction/);
 });
 
 test('Multiple owners produce independent results and a stated conflict, never a blend', () => {

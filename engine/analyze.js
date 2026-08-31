@@ -206,10 +206,13 @@ export function analyzeName(businessName, kb, options = {}) {
 /**
  * Analyse one person against a business name.
  *
- * @param {object} person { id, name, dob:{year,month,day}, time, place, gender,
- *                          includeName, longitude, utcOffsetMinutes, loShuIncludeName }
+ * @param {object} person { id, name, dob:{year,month,day}, time, gender, includeName,
+ *                          latitude, longitude, utcOffsetMinutes }
  */
 export function analyzePerson(person, business, kb, options = {}) {
+  const hasLat = typeof person.latitude === 'number' && isFinite(person.latitude);
+  const hasLon = typeof person.longitude === 'number' && isFinite(person.longitude);
+
   const out = {
     id: person.id,
     displayName: person.name && person.name.trim() ? person.name.trim() : 'Unnamed person',
@@ -218,8 +221,15 @@ export function analyzePerson(person, business, kb, options = {}) {
       name: Boolean(person.name && person.name.trim()),
       dob: Boolean(person.dob),
       time: Boolean(person.time),
-      place: Boolean(person.place && person.place.trim()),
+      latitude: hasLat,
+      longitude: hasLon,
       gender: person.gender === 'male' || person.gender === 'female'
+    },
+    coordinates: {
+      latitude: hasLat ? person.latitude : null,
+      longitude: hasLon ? person.longitude : null,
+      utcOffsetMinutes: typeof person.utcOffsetMinutes === 'number' && isFinite(person.utcOffsetMinutes)
+        ? person.utcOffsetMinutes : null
     },
     disclosures: [],
     verdicts: {}
@@ -357,17 +367,30 @@ export function analyzePerson(person, business, kb, options = {}) {
     out.verdicts.vedic = 'unrated';
   }
 
-  /* ------------------------------------------------- time / place honesty */
-  if (person.time || (person.place && person.place.trim())) {
+  /* --------------------------------------------- time / coordinate honesty */
+  if (person.time || hasLat || hasLon) {
     out.disclosures.push({
       tag: 'FACT',
-      text: kb.input_applicability.time_place_disclosure
+      text: kb.input_applicability.time_location_disclosure
     });
   }
-  if (person.place && person.place.trim() && !(typeof person.longitude === 'number')) {
+  if (hasLat) {
     out.disclosures.push({
       tag: 'FACT',
-      text: 'Place of birth was entered as text. It changed nothing in this report: the tool makes no network calls, so it cannot turn a place name into coordinates. Supply a longitude and UTC offset to apply the true-solar-time correction to the Ba Zi hour branch — the only calculation place can affect.'
+      text: kb.input_applicability.latitude_never_used +
+        ' The latitude you entered (' + person.latitude + '°) changed nothing in this report.'
+    });
+  }
+  if (hasLon && !person.time) {
+    out.disclosures.push({
+      tag: 'FACT',
+      text: 'Longitude was supplied but no time of birth was. The only calculation longitude can affect is the true-solar-time correction to the Ba Zi hour branch, and that branch needs a time. The longitude changed nothing in this report.'
+    });
+  }
+  if (hasLon && person.time && out.coordinates.utcOffsetMinutes === null) {
+    out.disclosures.push({
+      tag: 'FACT',
+      text: 'Longitude was supplied but no UTC offset was. The solar correction is measured against the meridian of the birth time zone, so both are needed. No correction was applied and the clock time was used as entered.'
     });
   }
   if (person.gender !== 'male' && person.gender !== 'female') {
@@ -408,5 +431,217 @@ export function analyzePersonalised(businessName, people, kb, options = {}) {
     people: results,
     combined,
     combinedNote: 'Each owner is reported independently above. The table below is a tally of those independent results. No blended owner score is produced anywhere in this tool.'
+  };
+}
+
+/* ========================================================================== *
+ *  BULK MODE
+ *
+ *  Everything below runs the SAME engine over a list of candidate names. There
+ *  is no separate, cheaper code path: a row in the comparison table is a
+ *  projection of the full single-name result, and the full working for every
+ *  name is still available underneath it.
+ * ========================================================================== */
+
+export const BULK_LIMIT = 250;
+
+/**
+ * Turn a pasted block of text into a list of candidate names.
+ *
+ * Splits on newlines first. A line containing no newline but several commas or
+ * semicolons is split on those too, so a single pasted CSV row works as well as
+ * a column. Blank lines are dropped and exact duplicates (case-insensitive,
+ * whitespace-collapsed) are removed — both are counted and disclosed.
+ *
+ * PURE.
+ */
+export function parseNameList(text, opts = {}) {
+  const limit = opts.limit || BULK_LIMIT;
+  const raw = String(text == null ? '' : text);
+
+  const lines = raw.split(/\r?\n/);
+  const pieces = [];
+  for (const line of lines) {
+    // Only split a line on delimiters when it has no newline siblings doing the job.
+    if (lines.length === 1 && /[;,]/.test(line)) pieces.push(...line.split(/[;,]/));
+    else if (/;/.test(line) && !/,/.test(line)) pieces.push(...line.split(';'));
+    else pieces.push(line);
+  }
+
+  const names = [];
+  const seen = new Set();
+  let blanks = 0;
+  let duplicates = 0;
+
+  for (const piece of pieces) {
+    const trimmed = piece.trim().replace(/\s+/g, ' ');
+    if (!trimmed) { blanks += 1; continue; }
+    const key = trimmed.toLowerCase();
+    if (seen.has(key)) { duplicates += 1; continue; }
+    seen.add(key);
+    names.push(trimmed);
+  }
+
+  const truncated = names.length > limit;
+  const kept = truncated ? names.slice(0, limit) : names;
+
+  const notes = [];
+  if (blanks) notes.push({ tag: 'FACT', text: blanks + ' blank line(s) were skipped.' });
+  if (duplicates) {
+    notes.push({
+      tag: 'FACT',
+      text: duplicates + ' duplicate name(s) were removed. Matching ignores case and repeated spaces, so "Origin Labs" and "origin  labs" count as one.'
+    });
+  }
+  if (truncated) {
+    notes.push({
+      tag: 'FACT',
+      text: 'The list was cut to the first ' + limit + ' names. ' + (names.length - limit) +
+        ' further name(s) were not analysed, and are not silently folded into any total below.'
+    });
+  }
+
+  return { names: kept, blanks, duplicates, truncated, droppedForLimit: truncated ? names.length - limit : 0, notes };
+}
+
+/**
+ * Flatten one analyzeName result into a comparison row.
+ *
+ * Nothing new is computed here: every value is read straight out of the result
+ * object, so a row can never disagree with the detail panel it summarises.
+ */
+export function comparisonRow(res, index) {
+  const ch = res.systems.chaldean;
+  const py = res.systems.pythagorean;
+  const vd = res.systems.vedic;
+  const cn = res.systems.chinese;
+
+  const verdictOf = (system) => {
+    const r = res.rollups.find((x) => x.system === system);
+    return r ? r.verdict : 'unrated';
+  };
+
+  const counts = { favourable: 0, neutral: 0, mixed: 0, unfavourable: 0, unrated: 0 };
+  for (const system of ['chaldean', 'pythagorean', 'vedic', 'chinese']) counts[verdictOf(system)] += 1;
+
+  return {
+    index,
+    input: res.input.raw,
+    analysed: res.normalization.analysedDisplay,
+    suffixesRemoved: res.normalization.suffixesRemoved,
+    flagCodes: res.normalization.flags.map((f) => f.code),
+
+    chaldean: {
+      compound: ch.calc.compound,
+      reduced: ch.calc.reduced,
+      verdict: verdictOf('chaldean'),
+      title: ch.compoundMeaning.title || null,
+      sourced: ch.compoundMeaning.found
+    },
+    pythagorean: {
+      expression: py.calc.expressionNumber.display,
+      soulUrge: py.calc.soulUrge.display,
+      personality: py.calc.personality.display,
+      verdict: verdictOf('pythagorean')
+    },
+    vedic: {
+      namank: vd.calc.reduced,
+      total: vd.calc.total,
+      planet: vd.ruler.found ? vd.ruler.planet : null,
+      verdict: verdictOf('vedic')
+    },
+    chinese: {
+      pythagoreanMethod: cn.calc.methods.pythagorean.value,
+      chaldeanMethod: cn.calc.methods.chaldean.value,
+      ratingPythagorean: cn.entries.pythagorean.rating,
+      ratingChaldean: cn.entries.chaldean.rating,
+      methodsAgree: cn.calc.agreement,
+      verdict: verdictOf('chinese')
+    },
+
+    counts,
+    ratedSystems: 4 - counts.unrated,
+    composite: res.composite.available ? res.composite.value : null,
+    compositeFormula: res.composite.available ? res.composite.formula : null,
+    summary: res.summary
+  };
+}
+
+/**
+ * Tab 1, bulk: run the generic check over a list of names.
+ */
+export function analyzeNames(names, kb, options = {}) {
+  const results = names.map((n) => analyzeName(n, kb, options));
+  const rows = results.map((r, i) => comparisonRow(r, i));
+
+  const totals = { favourable: 0, neutral: 0, mixed: 0, unfavourable: 0, unrated: 0 };
+  for (const row of rows) {
+    for (const key of Object.keys(totals)) totals[key] += row.counts[key];
+  }
+
+  return {
+    kind: 'generic-bulk',
+    count: results.length,
+    results,
+    rows,
+    totals,
+    columnNotes: [
+      { tag: 'FACT', text: 'Every cell in this table is read straight out of the full result for that name. Open a name below to see the arithmetic behind any cell.' },
+      { tag: 'FACT', text: 'Pythagorean and Vedic show numbers but no verdict in this tab. Neither tradition rates a name on its own — Pythagorean describes an Expression number, and Vedic rates a name against a specific person. They are excluded from every tally rather than defaulted to neutral.' },
+      { tag: 'OPINION (heuristic aggregation)', text: 'The composite column is invented by this tool. Its formula is printed under each name and it carries no traditional authority. Sorting by it sorts by an opinion.' }
+    ]
+  };
+}
+
+/**
+ * Tab 2, bulk: run the personalised check over a list of names for a fixed set
+ * of people. Each name keeps its own independent per-owner report.
+ */
+export function analyzePersonalisedNames(names, people, kb, options = {}) {
+  const results = names.map((n) => analyzePersonalised(n, people, kb, options));
+
+  const rows = results.map((res, i) => {
+    const base = comparisonRow(res.business, i);
+    const perOwner = res.people.map((p) => ({
+      person: p.displayName,
+      vedic: p.verdicts.vedic,
+      chinese: p.verdicts.chinese
+    }));
+    const vedicFav = perOwner.filter((o) => o.vedic === 'favourable').map((o) => o.person);
+    const vedicUnfav = perOwner.filter((o) => o.vedic === 'unfavourable').map((o) => o.person);
+    const vedicMixed = perOwner.filter((o) => o.vedic === 'mixed').map((o) => o.person);
+
+    let ownerScope;
+    if (perOwner.length === 0) ownerScope = 'no owners entered';
+    else if (vedicFav.length === perOwner.length) ownerScope = 'all owners';
+    else if (vedicFav.length > 0) ownerScope = 'some owners';
+    else if (vedicUnfav.length === perOwner.length) ownerScope = 'no owners';
+    else ownerScope = 'none favourable';
+
+    return {
+      ...base,
+      perOwner,
+      vedicFavourableFor: vedicFav,
+      vedicUnfavourableFor: vedicUnfav,
+      vedicMixedFor: vedicMixed,
+      ownerScope,
+      ownerConflict: vedicFav.length > 0 && vedicUnfav.length > 0,
+      ownerConflictNote: vedicFav.length > 0 && vedicUnfav.length > 0
+        ? 'This name is Vedically favourable for ' + vedicFav.join(', ') + ' and unfavourable for ' +
+          vedicUnfav.join(', ') + '. The conflict is stated, not resolved.'
+        : null
+    };
+  });
+
+  return {
+    kind: 'personalised-bulk',
+    count: results.length,
+    people: people.map((p) => (p.name && p.name.trim() ? p.name.trim() : 'Unnamed person')),
+    results,
+    rows,
+    columnNotes: [
+      { tag: 'FACT', text: 'The owner columns come from the Vedic planetary friendship matrix, the only system in this tool that issues a sourced person-to-name verdict. Chaldean and Pythagorean name-to-name comparisons are reported inside each name as arithmetic, unrated, because no consulted source turns them into a verdict.' },
+      { tag: 'INTERPRETATION', text: 'Where a name suits one owner and not another, the row says so. No blended cross-owner score is produced anywhere.' }
+    ]
   };
 }

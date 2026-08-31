@@ -32,12 +32,16 @@
   <section id="tabGeneric" role="tabpanel" aria-labelledby="tabBtnGeneric">
     <div class="card">
       <h2>Check a business name</h2>
-      <p class="hint">No personal data is used or needed here. This tab reports how the name itself stands in each system.</p>
+      <p class="hint">
+        No personal data is used or needed here. This tab reports how the name itself stands in each system.
+        Paste <strong>one name per line</strong> to compare a whole shortlist at once.
+      </p>
       <form id="genericForm" autocomplete="off">
         <label class="field">
-          <span class="lbl">Business name</span>
-          <input type="text" id="genericName" placeholder="e.g. Origin Ventures Pvt Ltd" required>
+          <span class="lbl">Business name — one per line for a bulk comparison</span>
+          <textarea id="genericName" rows="4" placeholder="Origin Ventures Pvt Ltd&#10;Radian Labs&#10;Nabhi Trading Co" required></textarea>
         </label>
+        <p class="hint" id="genericCount">1 name</p>
         <div class="checks">
           <label class="check"><input type="checkbox" id="genericSuffix"> Include legal suffix (Pvt Ltd, Inc, LLP …)</label>
           <label class="check">
@@ -66,9 +70,10 @@
       </p>
       <form id="personalForm" autocomplete="off">
         <label class="field">
-          <span class="lbl">Business name</span>
-          <input type="text" id="personalName" placeholder="e.g. Origin Ventures Pvt Ltd" required>
+          <span class="lbl">Business name — one per line to test a shortlist against the same owners</span>
+          <textarea id="personalName" rows="4" placeholder="Origin Ventures Pvt Ltd&#10;Radian Labs&#10;Nabhi Trading Co" required></textarea>
         </label>
+        <p class="hint" id="personalCount">1 name</p>
         <div class="checks">
           <label class="check"><input type="checkbox" id="personalSuffix"> Include legal suffix</label>
         </div>
@@ -127,9 +132,6 @@
     </div>
     <div class="row">
       <label class="field"><span class="lbl">Time of birth <em>(Chinese hour pillar only)</em></span><input type="time" data-f="time"></label>
-      <label class="field"><span class="lbl">Place of birth <em>(text only — not geocoded)</em></span><input type="text" data-f="place" placeholder="City, country"></label>
-    </div>
-    <div class="row">
       <label class="field"><span class="lbl">Gender <em>(Kua number only)</em></span>
         <select data-f="gender">
           <option value="">not supplied — Kua will not be computed</option>
@@ -137,9 +139,13 @@
           <option value="male">male</option>
         </select>
       </label>
-      <label class="field"><span class="lbl">Longitude <em>(optional, for true solar time)</em></span><input type="number" step="0.01" min="-180" max="180" data-f="longitude" placeholder="e.g. 72.87"></label>
-      <label class="field"><span class="lbl">UTC offset in minutes <em>(optional)</em></span><input type="number" step="15" data-f="utcOffsetMinutes" placeholder="e.g. 330"></label>
     </div>
+    <div class="row">
+      <label class="field"><span class="lbl">Latitude <em>(not used by any system — see below)</em></span><input type="number" step="0.000001" min="-90" max="90" data-f="latitude" placeholder="e.g. 19.076"></label>
+      <label class="field"><span class="lbl">Longitude <em>(true solar time only)</em></span><input type="number" step="0.000001" min="-180" max="180" data-f="longitude" placeholder="e.g. 72.8777"></label>
+      <label class="field"><span class="lbl">UTC offset in minutes <em>(needed with longitude)</em></span><input type="number" step="15" data-f="utcOffsetMinutes" placeholder="e.g. 330"></label>
+    </div>
+    <p class="note notused">Birth location is entered as coordinates, not as a place name: this tool makes no network calls and cannot geocode. Of the two coordinates only <strong>longitude</strong> feeds a calculation — the true-solar-time correction to the Chinese hour branch. <strong>Latitude is used by nothing here</strong>, and each report says so.</p>
     <div class="checks">
       <label class="check"><input type="checkbox" data-f="includeName"> Include this person's name in the analysis</label>
     </div>
