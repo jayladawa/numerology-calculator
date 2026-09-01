@@ -189,17 +189,59 @@ test('Digits contribute face value AND the convention is disclosed', () => {
   assert.equal(r.breakdown[1].basis, 'digit-face-value');
 });
 
-test('Legal suffix toggle: stripped by default, kept when asked, and disclosed either way', () => {
+test('Only the STATUTORY suffix is stripped by default — trade words are part of the name', () => {
+  // The bug this replaces: "Radian Systems" was silently analysed as "Radian".
+  const r = lettersOf('Radian Systems');
+  assert.equal(r.analysedDisplay, 'Radian Systems');
+  assert.deepEqual(r.suffixesRemoved, []);
+  assert.deepEqual(r.descriptorsRemoved, []);
+  assert.equal(chaldeanName(r.letters, CH).compound, 37); // RADIAN 14 + SYSTEMS 23
+
+  for (const name of ['Acme Solutions', 'Nova Group', 'Vertex Technologies', 'Prime Labs']) {
+    const n = lettersOf(name);
+    assert.equal(n.analysedDisplay, name, name + ' must be analysed whole');
+    assert.deepEqual(n.suffixesRemoved, []);
+  }
+});
+
+test('Legal suffix toggle: statutory suffix stripped by default, kept when asked, disclosed either way', () => {
   const off = lettersOf('Origin Ventures Pvt Ltd');
-  assert.equal(off.analysedDisplay, 'Origin');
-  assert.deepEqual(off.suffixesRemoved, ['Ventures', 'Pvt Ltd']);
+  assert.equal(off.analysedDisplay, 'Origin Ventures');
+  assert.deepEqual(off.suffixesRemoved, ['Pvt Ltd']);
   assert.ok(off.flags.find((f) => f.code === 'SUFFIX_STRIPPED'));
-  assert.equal(chaldeanName(off.letters, CH).compound, 19);
 
   const on = lettersOf('Origin Ventures Pvt Ltd', { includeLegalSuffix: true });
   assert.equal(on.suffixesRemoved.length, 0);
   assert.ok(on.flags.find((f) => f.code === 'SUFFIX_INCLUDED'));
-  assert.ok(chaldeanName(on.letters, CH).compound > 19);
+  assert.ok(chaldeanName(on.letters, CH).compound > chaldeanName(off.letters, CH).compound);
+});
+
+test('Trade words come off only when explicitly asked, and the removal is disclosed', () => {
+  const opt = {
+    legalSuffixes: kb.normalization.legal_suffixes.patterns,
+    stripDescriptors: true,
+    descriptorWords: kb.normalization.descriptor_words.patterns
+  };
+  const n = normalizeName('Radian Systems', opt);
+  assert.equal(n.analysedDisplay, 'Radian');
+  assert.deepEqual(n.descriptorsRemoved, ['Systems']);
+  const flag = n.flags.find((f) => f.code === 'DESCRIPTORS_STRIPPED');
+  assert.ok(flag);
+  assert.match(flag.message, /kept by default/);
+
+  // Statutory and descriptor stripping compose, and are reported separately.
+  const both = normalizeName('Origin Ventures Pvt Ltd', opt);
+  assert.equal(both.analysedDisplay, 'Origin');
+  assert.deepEqual(both.suffixesRemoved, ['Pvt Ltd']);
+  assert.deepEqual(both.descriptorsRemoved, ['Ventures']);
+});
+
+test('No descriptor word appears in the statutory suffix list', () => {
+  const statutory = kb.normalization.legal_suffixes.patterns.map((p) => p.toUpperCase());
+  for (const word of kb.normalization.descriptor_words.patterns) {
+    assert.equal(statutory.includes(word.toUpperCase()), false,
+      word + ' is a trade word and must not be stripped by default');
+  }
 });
 
 test('Suffix stripping never consumes the entire name', () => {
@@ -504,4 +546,82 @@ test('An empty name produces no numbers and says why', () => {
   const n = lettersOf('   ');
   assert.equal(n.letters.length, 0);
   assert.ok(n.flags.find((f) => f.code === 'NOTHING_TO_COUNT'));
+});
+
+/* ============================== Vedic commercial rating (Tab 1 verdict) === */
+
+test('The Vedic panel issues a real, sourced verdict on a name alone', () => {
+  const res = analyzeName('Radian Systems', kb, {});
+  const v = res.systems.vedic;
+
+  // RADIAN 14 + SYSTEMS 23 = 37 -> 3+7 = 10 -> 1. Namank 1 is rated favourable
+  // by both sources, so the panel now issues a verdict instead of shrugging.
+  assert.equal(v.calc.total, 37);
+  assert.equal(v.calc.reduced, 1);
+  assert.equal(v.business.classification, 'favourable');
+  assert.ok(v.business.source, 'a rated verdict must carry a source');
+  assert.equal(v.business.positions.length, 2);
+
+  const rollup = res.rollups.find((r) => r.system === 'vedic');
+  assert.equal(rollup.verdict, 'favourable');
+  assert.notEqual(rollup.verdict, 'unrated');
+});
+
+test('Every digit 1-9 either carries a sourced business rating or an explicit reason for none', () => {
+  for (let d = 1; d <= 9; d++) {
+    const rec = kb.business_name_numbers.numbers[String(d)];
+    assert.ok(rec, 'no business record for ' + d);
+    assert.ok(['favourable', 'mixed', 'unfavourable', 'unrated'].includes(rec.classification));
+    if (rec.classification === 'unrated') {
+      assert.ok(rec.unratedReason, 'unrated ' + d + ' must say why');
+      assert.equal(rec.source, null);
+    } else {
+      assert.ok(rec.source, 'rated ' + d + ' must cite a source');
+      assert.ok(rec.summary && rec.summary.length > 0);
+    }
+    // Every position names its source, silence included.
+    for (const p of rec.positions) assert.ok(p.source, 'a position without a source at ' + d);
+  }
+});
+
+test('Where the two sources disagree the number is contested and both positions survive', () => {
+  const four = kb.business_name_numbers.numbers['4'];
+  assert.equal(four.contested, true);
+  assert.equal(four.classification, 'mixed');
+  const classes = four.positions.map((p) => p.classification).sort();
+  assert.deepEqual(classes, ['mixed', 'unfavourable']);
+
+  // Numbers both sources agree on must NOT be flagged contested.
+  for (const d of ['1', '5', '6', '9']) {
+    assert.equal(kb.business_name_numbers.numbers[d].contested, false);
+    assert.equal(kb.business_name_numbers.numbers[d].classification, 'favourable');
+  }
+});
+
+test('Silence is recorded as silence, never as agreement', () => {
+  // 2 is rated by neither source.
+  const two = kb.business_name_numbers.numbers['2'];
+  assert.equal(two.classification, 'unrated');
+  assert.ok(two.positions.every((p) => p.classification === 'silent'));
+
+  // 3 and 7 are rated by exactly one source each, and say so.
+  for (const d of ['3', '7']) {
+    const rec = kb.business_name_numbers.numbers[d];
+    assert.ok(rec.singleSourceNote, d + ' must disclose that only one source rates it');
+    assert.equal(rec.positions.filter((p) => p.classification === 'silent').length, 1);
+  }
+});
+
+test('A name whose Namank is unrated still reports the number and says why', () => {
+  // Find any name reducing to 2 in the Chaldean table: "BA" = 2 + 1 = 3, try "AA" = 2.
+  const res = analyzeName('Aa', kb, {});
+  assert.equal(res.systems.vedic.calc.reduced, 2);
+  assert.equal(res.systems.vedic.business.classification, 'unrated');
+  assert.match(res.systems.vedic.business.unratedReason, /Neither consulted source/);
+  assert.equal(res.rollups.find((r) => r.system === 'vedic').verdict, 'unrated');
+});
+
+test('The commercial rating is labelled the weaker of the two Vedic readings', () => {
+  const res = analyzeName('Radian Systems', kb, {});
+  assert.match(res.systems.vedic.business.strengthWarning, /friendly to the owner/);
 });

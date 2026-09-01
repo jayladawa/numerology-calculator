@@ -103,8 +103,8 @@ test('Bulk carries the same normalisation and options as a single run', () => {
   const withSuffix = analyzeNames(['Origin Ventures Pvt Ltd'], kb, { includeLegalSuffix: true });
   const without = analyzeNames(['Origin Ventures Pvt Ltd'], kb, { includeLegalSuffix: false });
 
-  assert.equal(without.rows[0].analysed, 'Origin');
-  assert.deepEqual(without.rows[0].suffixesRemoved, ['Ventures', 'Pvt Ltd']);
+  assert.equal(without.rows[0].analysed, 'Origin Ventures');
+  assert.deepEqual(without.rows[0].suffixesRemoved, ['Pvt Ltd']);
   assert.equal(withSuffix.rows[0].analysed, 'Origin Ventures Pvt Ltd');
   assert.deepEqual(withSuffix.rows[0].suffixesRemoved, []);
   assert.notEqual(withSuffix.rows[0].chaldean.compound, without.rows[0].chaldean.compound);
@@ -117,9 +117,10 @@ test('Every row counts exactly four systems, and unrated ones stay unrated', () 
       row.counts.unfavourable + row.counts.unrated;
     assert.equal(total, 4);
     assert.equal(row.ratedSystems, 4 - row.counts.unrated);
-    // Pythagorean and Vedic issue no verdict on a bare name anywhere in this tool.
+    // Pythagorean issues no verdict on a bare name anywhere in this tool.
     assert.equal(row.pythagorean.verdict, 'unrated');
-    assert.equal(row.vedic.verdict, 'unrated');
+    // Vedic now carries a sourced commercial rating, so it must be a real value.
+    assert.ok(['favourable', 'mixed', 'unfavourable', 'unrated'].includes(row.vedic.verdict));
   }
 });
 

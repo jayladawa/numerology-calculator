@@ -130,6 +130,8 @@ export function normalizeName(raw, opts = {}) {
 
   let analysed = folded;
   let removed = [];
+  let descriptorsRemoved = [];
+
   if (!includeLegalSuffix) {
     const stripped = stripLegalSuffixes(folded, legalSuffixes);
     if (stripped.removed.length) {
@@ -137,7 +139,7 @@ export function normalizeName(raw, opts = {}) {
       removed = stripped.removed;
       flags.push({
         code: 'SUFFIX_STRIPPED',
-        message: 'Analysed the core brand name only. Removed from the end: ' +
+        message: 'Removed the statutory company-form suffix from the end: ' +
           removed.join(', ') + '. Turn on "include legal suffix" to analyse the full name.'
       });
     }
@@ -146,6 +148,21 @@ export function normalizeName(raw, opts = {}) {
       code: 'SUFFIX_INCLUDED',
       message: 'The full name including any legal suffix was analysed.'
     });
+  }
+
+  // Trade descriptors are part of the brand name and are kept unless the user
+  // explicitly asks for them to go.
+  if (opts.stripDescriptors) {
+    const stripped = stripLegalSuffixes(analysed, opts.descriptorWords || []);
+    if (stripped.removed.length) {
+      analysed = stripped.core;
+      descriptorsRemoved = stripped.removed;
+      flags.push({
+        code: 'DESCRIPTORS_STRIPPED',
+        message: 'You asked for trade descriptors to be removed, so these went too: ' +
+          descriptorsRemoved.join(', ') + '. These are part of the brand name and are kept by default.'
+      });
+    }
   }
 
   const tokens = [];
@@ -208,6 +225,7 @@ export function normalizeName(raw, opts = {}) {
     analysedDisplay: analysed,
     includeLegalSuffix,
     suffixesRemoved: removed,
+    descriptorsRemoved,
     tokens,
     letters,
     skipped,

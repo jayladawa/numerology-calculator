@@ -19,6 +19,7 @@ export const KB_FILES = [
   'chinese_81_numbers',
   'chinese_context',
   'lo_shu',
+  'business_name_numbers',
   'nakshatras',
   'rashis',
   'astronomy'
@@ -32,5 +33,6 @@ export const SOURCE_REQUIRED = [
   'chinese_digit_homophones',
   'chinese_81_numbers',
   'lo_shu',
+  'business_name_numbers',
   'rashis'
 ];

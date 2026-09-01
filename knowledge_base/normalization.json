@@ -13,16 +13,24 @@
   },
   "legal_suffixes": {
     "default_behaviour": "excluded",
-    "default_note": "By default only the core brand name is analysed. A toggle includes the legal suffix; whichever was used is stated on screen.",
+    "default_note": "By default only the core brand name is analysed and the STATUTORY suffix is removed. A toggle includes it; whichever was used is stated on screen.",
     "patterns": [
       "PVT LTD", "PVT. LTD.", "PRIVATE LIMITED", "PVT", "LTD", "LIMITED",
       "LLP", "LLC", "L.L.C.", "INC", "INC.", "INCORPORATED",
       "CORP", "CORP.", "CORPORATION", "CO", "CO.", "COMPANY",
       "PLC", "GMBH", "AG", "SA", "S.A.", "NV", "BV", "OY", "AB", "AS",
-      "PTY", "PTE", "SDN BHD", "BHD", "SRL", "SPA", "SARL", "KFT", "ZRT",
-      "HOLDINGS", "GROUP", "ENTERPRISES", "VENTURES", "INDUSTRIES",
-      "TRADING", "SOLUTIONS", "TECHNOLOGIES", "TECHNOLOGY", "SERVICES", "SYSTEMS"
+      "PTY", "PTE", "SDN BHD", "BHD", "SRL", "SPA", "SARL", "KFT", "ZRT"
     ],
-    "patterns_note": "The last eight entries are commercial descriptors rather than statutory suffixes. They are matched only at the end of a name and, like the statutory ones, are shown in the stripped list so the user can see exactly what was removed and can turn stripping off."
+    "patterns_note": "These are statutory or quasi-statutory company-form suffixes only. They denote the legal wrapper around a business, not the business's name."
+  },
+  "descriptor_words": {
+    "default_behaviour": "kept",
+    "default_note": "Trade descriptors are part of the brand name and are KEPT by default. An earlier build stripped them, which was wrong: in 'Radian Systems' the word Systems is part of what the business is called, and removing it silently changed every number. A toggle is offered for anyone who deliberately wants the bare first word analysed, and when it is on the removal is disclosed like any other.",
+    "patterns": [
+      "HOLDINGS", "GROUP", "ENTERPRISES", "VENTURES", "INDUSTRIES",
+      "TRADING", "SOLUTIONS", "TECHNOLOGIES", "TECHNOLOGY", "SERVICES",
+      "SYSTEMS", "LABS", "LABORATORIES", "CONSULTING", "CONSULTANTS",
+      "ASSOCIATES", "PARTNERS", "EXPORTS", "IMPORTS", "TRADERS"
+    ]
   }
 }

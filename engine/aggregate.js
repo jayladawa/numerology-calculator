@@ -88,8 +88,10 @@ export function plainLanguage(systemRollups) {
   if (mixed.length) parts.push('Mixed in ' + mixed.length + ' (' + mixed.map((s) => s.system).join(', ') + ').');
   if (unfav.length) parts.push('Unfavourable in ' + unfav.length + ' (' + unfav.map((s) => s.system).join(', ') + ').');
   if (unrated.length) {
-    parts.push('Unrated in ' + unrated.length + ' (' + unrated.map((s) => s.system).join(', ') +
-      ') — those traditions describe the numbers but do not classify a name, so they are excluded rather than guessed at.');
+    parts.push('Unrated in ' + unrated.length + ' (' + unrated.map((s) => s.system).join(', ') + ') — ' +
+      (unrated.length === 1
+        ? 'that tradition describes the number but does not classify a name, so it is excluded rather than guessed at.'
+        : 'those traditions describe the numbers but do not classify a name, so they are excluded rather than guessed at.'));
   }
   return parts.join(' ');
 }

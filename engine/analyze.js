@@ -11,7 +11,7 @@
 import { normalizeName } from './normalize.js';
 import { chaldeanName, compoundMeaning, singleDigitMeaning } from './chaldean.js';
 import { pythagoreanName, lifePath, pythagoreanMeaning } from './pythagorean.js';
-import { namank, mulank, bhagyank, ruler, vedicMeaning } from './vedic.js';
+import { namank, mulank, bhagyank, ruler, vedicMeaning, businessSuitability } from './vedic.js';
 import {
   nameTo81, chart81Entry, digitReadings, loShu,
   solarYear, zodiac, kua, hourBranch
@@ -48,7 +48,9 @@ export function notUsedLines(systemId, kb) {
 export function analyzeName(businessName, kb, options = {}) {
   const norm = normalizeName(businessName, {
     includeLegalSuffix: options.includeLegalSuffix,
-    legalSuffixes: kb.normalization.legal_suffixes.patterns
+    legalSuffixes: kb.normalization.legal_suffixes.patterns,
+    stripDescriptors: Boolean(options.stripDescriptors),
+    descriptorWords: kb.normalization.descriptor_words.patterns
   });
 
   const chaldeanTable = kb.chaldean_letters.letters;
@@ -76,6 +78,7 @@ export function analyzeName(businessName, kb, options = {}) {
   const nk = namank(norm.letters, vedicTable, vedicTableName);
   const nkRuler = ruler(nk.reduced, kb.planetary_rulership);
   const nkMeaning = vedicMeaning(nk.reduced, kb.number_meanings);
+  const nkBusiness = businessSuitability(nk.reduced, kb.business_name_numbers);
 
   /* ------------------------------------------------------------ Chinese */
   const cn81 = nameTo81(norm.letters, pythagoreanTable, chaldeanTable);
@@ -119,13 +122,26 @@ export function analyzeName(businessName, kb, options = {}) {
     },
     {
       system: 'vedic',
-      label: 'Namank ' + nk.reduced,
+      label: 'Namank ' + nk.reduced + ' — commercial suitability',
+      number: nk.reduced,
+      classification: nkBusiness.classification,
+      text: nkBusiness.text,
+      source: nkBusiness.source,
+      tag: 'INTERPRETATION',
+      contested: nkBusiness.contested,
+      unratedReason: nkBusiness.classification === 'unrated'
+        ? (nkBusiness.unratedReason || 'No consulted source rates this number for a business name.')
+        : null
+    },
+    {
+      system: 'vedic',
+      label: 'Namank ' + nk.reduced + ' — character',
       number: nk.reduced,
       classification: 'unrated',
       text: nkMeaning.text,
       source: nkMeaning.source,
       tag: 'INTERPRETATION',
-      unratedReason: 'Ank Jyotish rates a name against a specific person’s Mulank and Bhagyank. With no person supplied there is nothing to rate it against. Use the Personalised tab.'
+      unratedReason: 'A description of the number’s character, not a verdict on it. The commercial rating above is the rated line; the decisive Vedic test is friendship with a specific owner’s Mulank and Bhagyank, which needs the Personalised tab.'
     },
     {
       system: 'chinese',
@@ -153,7 +169,7 @@ export function analyzeName(businessName, kb, options = {}) {
 
   return {
     kind: 'generic',
-    input: { raw: businessName, options: { includeLegalSuffix: Boolean(options.includeLegalSuffix), yRule: py.yRule.key, vedicTable: vedicTableName } },
+    input: { raw: businessName, options: { includeLegalSuffix: Boolean(options.includeLegalSuffix), stripDescriptors: Boolean(options.stripDescriptors), yRule: py.yRule.key, vedicTable: vedicTableName } },
     normalization: norm,
     systems: {
       chaldean: {
@@ -183,9 +199,12 @@ export function analyzeName(businessName, kb, options = {}) {
         calc: nk,
         ruler: nkRuler,
         meaning: nkMeaning,
+        business: nkBusiness,
         notUsed: notUsedLines('vedic', kb),
         letterTableSource: kb.chaldean_letters._meta.source,
-        tableChoiceNote: 'Namank was computed from the ' + vedicTableName + ' letter table. ' + nk.notes[0].text
+        tableChoiceNote: 'Namank was computed from the ' + vedicTableName + ' letter table. ' +
+          'Most modern Indian numerologists adopt the Chaldean table for name work; a minority use variants. ' +
+          'The table in use is shown in full so the choice is visible, and it is configurable.'
       },
       chinese: {
         id: 'chinese',

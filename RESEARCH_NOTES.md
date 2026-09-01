@@ -79,6 +79,34 @@ Two consequences worth naming:
 - **A number against itself** has no sourced verdict — the maitri table assigns no value to a
   planet paired with itself — so it is reported as "same ruler" and left `unrated`.
 
+## Business-name rating in Vedic practice (added 2026-09-02)
+
+An earlier build reported the Vedic Namank as `unrated` in the generic tab, on the grounds that
+Ank Jyotish only rates a name against a specific person. That was **too strong**, and it made the
+Vedic panel look broken: it produced a number and never a verdict.
+
+Two practitioner sources were fetched and compared. They do publish a general commercial reading of
+the business-name number, and — usefully — they disagree in exactly the places worth showing:
+
+| Namank | astromedha | astrosight | recorded as |
+|---|---|---|---|
+| 1, 5, 6, 9 | favourable | favourable | favourable |
+| 3 | favourable | silent | favourable, single-source noted |
+| 4 | mixed / conditional | avoid | **contested**, reported mixed |
+| 7 | silent | avoid | unfavourable, single-source noted |
+| 8 | conditional | conditional | mixed |
+| 2 | silent | silent | **unrated** |
+
+**Decision — silence is not agreement.** Where one source rates a number and the other says nothing,
+the record shows the silence explicitly and notes that only one source speaks. Where neither speaks
+(number 2) the number stays unrated, and the panel says why rather than reaching for the Moon's
+general character.
+
+**Decision — this is labelled the weaker reading.** Both sources state that the decisive question is
+whether the name number is friendly to the owner's own Mulank and Bhagyank, not whether it appears
+on a general list. The tool prints that caveat next to the rating and keeps the person-specific
+planetary-friendship test as the stronger signal in tab 2.
+
 ## Chinese
 
 **Digit homophones** — taken from the Wikipedia article on Chinese numerology, corroborated by

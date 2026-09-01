@@ -35,12 +35,18 @@ The four systems do not all issue verdicts, and the tool does not pretend they d
 |---|---|---|
 | Chaldean | Cheiro's compound-number chart (10–52) | **yes** |
 | Pythagorean | — | **no**: this tradition describes an Expression number, it does not call a name good or bad |
-| Vedic | the planetary friendship matrix, against a specific person | **no** in tab 1, **yes** in tab 2 |
+| Vedic | the commercial rating of the name number, and the planetary friendship matrix against a specific person | **yes** (commercial rating); the person-specific test needs tab 2 |
 | Chinese | the 81-number chart | **yes** |
 
 Systems that issue no verdict are reported as `unrated` and are **excluded from the tally**,
 never defaulted to neutral. This is the honest reading of the sources, and it is why a name can
-come back "rated in 2 of 4 systems".
+come back "rated in 3 of 4 systems".
+
+The Vedic reading has two layers, and the tool says which is which. The **commercial rating** of the
+name number is published by practitioner sources and applies to a name on its own — the two sources
+agree on 1, 5, 6 and 9, disagree outright on 4, rate 8 conditional, and are silent on 2, so 2 stays
+unrated. The **stronger** test is whether the number is friendly to a specific owner's Mulank and
+Bhagyank, which needs tab 2, and both sources say so themselves.
 
 ## The two tabs
 
@@ -66,6 +72,14 @@ of a single report — same engine, run once per name:
 - **Download CSV** exports every column, including the per-owner Vedic verdicts in Tab 2.
 - Blank lines, duplicates (case- and whitespace-insensitive) and anything past the 250-name limit
   are dropped — and each is counted and disclosed, never silently absorbed into a total.
+
+## What gets stripped from a name
+
+Only **statutory company-form suffixes** come off by default — Pvt Ltd, LLP, Inc, GmbH, Co and the
+like. Trade words such as Systems, Solutions, Group, Labs and Ventures are **part of the brand name
+and are kept**: in "Radian Systems" the word Systems is what the business is called, and dropping it
+silently changed every number. A toggle removes them for anyone who wants the bare first word, and
+when it is on the removal is disclosed like any other change to your input.
 
 A single line behaves exactly as before, so nothing is lost by pasting one name.
 
@@ -166,7 +180,7 @@ which is what makes every engine function pure and testable in isolation.
 ## Running it
 
 ```bash
-npm test               # 114 tests: arithmetic vectors, astronomy, disclosures, bulk, KB integrity
+npm test               # 123 tests: arithmetic vectors, astronomy, disclosures, bulk, KB integrity
 node tools/serve.js    # then open http://localhost:8000
 ```
 

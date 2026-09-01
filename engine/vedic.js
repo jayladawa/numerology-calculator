@@ -91,6 +91,39 @@ export function ruler(digit, rulershipFile) {
   };
 }
 
+/**
+ * Commercial suitability of the name number, as practitioner sources publish it.
+ *
+ * This is the WEAKER of the two Vedic readings and is labelled as such: both
+ * sources say the decisive test is friendship with the owner's own numbers.
+ * Where the sources disagree, or where only one of them speaks, that is carried
+ * through rather than smoothed over.
+ */
+export function businessSuitability(digit, businessFile) {
+  const rec = businessFile && businessFile.numbers ? businessFile.numbers[String(digit)] : null;
+  if (!rec) {
+    return {
+      found: false,
+      classification: 'unrated',
+      text: 'no sourced interpretation available',
+      source: null
+    };
+  }
+  return {
+    found: rec.classification !== 'unrated',
+    classification: rec.classification,
+    text: rec.summary,
+    planet: rec.planet,
+    positions: rec.positions || [],
+    contested: Boolean(rec.contested),
+    contestedNote: rec.contestedNote || null,
+    singleSourceNote: rec.singleSourceNote || null,
+    unratedReason: rec.unratedReason || null,
+    strengthWarning: businessFile._meta.strength_warning,
+    source: rec.source
+  };
+}
+
 /** Descriptive meaning of a Vedic digit. Deliberately unrated. */
 export function vedicMeaning(digit, numberMeanings) {
   const table = (numberMeanings && numberMeanings.vedic_single) || {};

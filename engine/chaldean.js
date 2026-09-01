@@ -82,6 +82,8 @@ export function compoundMeaning(compound, meaningsFile) {
     return {
       found: false,
       classification: 'unrated',
+      title: null,
+      inheritedFrom: null,
       text: 'no sourced interpretation available',
       reason: compound < 10
         ? 'Cheiro’s compound list begins at 10. A single-digit total has no compound entry.'

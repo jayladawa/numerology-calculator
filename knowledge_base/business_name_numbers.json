@@ -1,0 +1,117 @@
+{
+  "_meta": {
+    "title": "Commercial suitability of a business-name number 1-9, in Indian / Chaldean business practice",
+    "epistemic_tag": "INTERPRETATION",
+    "why_this_exists": "An earlier build reported the Vedic Namank as `unrated` in the generic tab on the grounds that Ank Jyotish only rates a name against a specific person. That was too strong. Practitioner sources do publish a general commercial reading of the name number, so it is recorded here — with the disagreements intact.",
+    "sources_used": ["astromedha_business_name", "astrosight_business_name"],
+    "letter_table_note": "Both sources compute the business-name number from the CHALDEAN letter values, which is what this tool's Namank uses, so the ratings apply to the number this tool produces.",
+    "strength_warning": "This is the WEAKER of the two Vedic readings and the tool says so. Both sources state that the decisive question is whether the name number is friendly to the owner's own Mulank and Bhagyank, not whether it appears on a general list. Where an owner is supplied, the planetary friendship matrix is the stronger signal and is reported alongside this.",
+    "silence_policy": "Where a source does not rate a number, it is recorded as SILENT. Silence is never counted as agreement, and a number no source rates stays `unrated`.",
+    "classification_values": ["favourable", "mixed", "unfavourable", "unrated"]
+  },
+  "numbers": {
+    "1": {
+      "planet": "Sun",
+      "classification": "favourable",
+      "summary": "Suits a business that intends to lead its category, or one built around a visible founder. Read as fast, high-visibility growth.",
+      "positions": [
+        { "classification": "favourable", "note": "Leads its category; founder-led brands.", "source": "astromedha_business_name" },
+        { "classification": "favourable", "note": "Fast, high-visibility growth; founder-led leadership brands.", "source": "astrosight_business_name" }
+      ],
+      "contested": false,
+      "source": "astromedha_business_name"
+    },
+    "2": {
+      "planet": "Moon",
+      "classification": "unrated",
+      "summary": "no sourced interpretation available",
+      "unratedReason": "Neither consulted source gives a commercial reading for a business name totalling 2. It is left unrated rather than inferred from the Moon's general character.",
+      "positions": [
+        { "classification": "silent", "source": "astromedha_business_name" },
+        { "classification": "silent", "source": "astrosight_business_name" }
+      ],
+      "contested": false,
+      "source": null
+    },
+    "3": {
+      "planet": "Jupiter",
+      "classification": "favourable",
+      "summary": "Warm and expansive; read as favourable for anything built on communication, teaching, media or broad public appeal.",
+      "positions": [
+        { "classification": "favourable", "note": "Lucky for communication, teaching, media, broad appeal.", "source": "astromedha_business_name" },
+        { "classification": "silent", "source": "astrosight_business_name" }
+      ],
+      "contested": false,
+      "singleSourceNote": "Only one of the two consulted sources rates 3. The other is silent, which is recorded as silence, not as agreement.",
+      "source": "astromedha_business_name"
+    },
+    "4": {
+      "planet": "Rahu",
+      "classification": "mixed",
+      "summary": "Genuinely disputed. One source reads Rahu's 4 as able to power a disruptive, unconventional company where that suits the trade; the other lists 4 among the numbers to avoid for a new business because of sudden shocks.",
+      "positions": [
+        { "classification": "mixed", "note": "Can power a disruptive, unconventional company; depends on fit with the business type.", "source": "astromedha_business_name" },
+        { "classification": "unfavourable", "note": "Generally avoid in new businesses — sudden shocks.", "source": "astrosight_business_name" }
+      ],
+      "contested": true,
+      "contestedNote": "The sources disagree outright on 4. Both positions are shown; the tool does not pick one, and reports the number as mixed for tally purposes.",
+      "source": "astromedha_business_name"
+    },
+    "5": {
+      "planet": "Mercury",
+      "classification": "favourable",
+      "summary": "The merchant's number, and the strongest general agreement in the set. Read as excellent for trade, retail, sales and technology.",
+      "positions": [
+        { "classification": "favourable", "note": "The merchant's number; excellent for trade, retail, sales, technology.", "source": "astromedha_business_name" },
+        { "classification": "favourable", "note": "Trading, communication and tech; growth described as volatile.", "source": "astrosight_business_name" }
+      ],
+      "contested": false,
+      "source": "astromedha_business_name"
+    },
+    "6": {
+      "planet": "Venus",
+      "classification": "favourable",
+      "summary": "Read as favourable for beauty, hospitality, fashion, food and wellness — any brand trading on warmth, aesthetics and repeat relationships.",
+      "positions": [
+        { "classification": "favourable", "note": "Beauty, hospitality, fashion, food, wellness.", "source": "astromedha_business_name" },
+        { "classification": "favourable", "note": "Steady, relationship-driven growth; beauty, luxury, hospitality.", "source": "astrosight_business_name" }
+      ],
+      "contested": false,
+      "source": "astromedha_business_name"
+    },
+    "7": {
+      "planet": "Ketu",
+      "classification": "unfavourable",
+      "summary": "Read as a number of withdrawal rather than of trade, and listed among those to avoid for a commercial name.",
+      "positions": [
+        { "classification": "unfavourable", "note": "Generally avoid — withdrawal energy.", "source": "astrosight_business_name" },
+        { "classification": "silent", "source": "astromedha_business_name" }
+      ],
+      "contested": false,
+      "singleSourceNote": "Only one of the two consulted sources rates 7. The other is silent, which is recorded as silence, not as agreement.",
+      "source": "astrosight_business_name"
+    },
+    "8": {
+      "planet": "Saturn",
+      "classification": "mixed",
+      "summary": "Both sources treat 8 as conditional rather than lucky or unlucky: Saturn can build a slow, enduring institution — real estate, heavy industry — but it is read as punishing where it does not suit the owner or the trade.",
+      "positions": [
+        { "classification": "mixed", "note": "Can build a slow, enduring institution; not inherently lucky.", "source": "astromedha_business_name" },
+        { "classification": "mixed", "note": "Slow then explosive in real estate and heavy industry; avoid where Saturn is unfavourable in the founder's chart.", "source": "astrosight_business_name" }
+      ],
+      "contested": false,
+      "source": "astromedha_business_name"
+    },
+    "9": {
+      "planet": "Mars",
+      "classification": "favourable",
+      "summary": "Read as energy and drive — favourable for bold, competitive or cause-led brands, though both sources note it wants careful handling.",
+      "positions": [
+        { "classification": "favourable", "note": "Energy and drive; bold, competitive or cause-led brands, needs careful handling.", "source": "astromedha_business_name" },
+        { "classification": "favourable", "note": "Aggressive, competitive growth; defence, sports, energy.", "source": "astrosight_business_name" }
+      ],
+      "contested": false,
+      "source": "astromedha_business_name"
+    }
+  }
+}

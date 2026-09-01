@@ -44,6 +44,7 @@
         <p class="hint" id="genericCount">1 name</p>
         <div class="checks">
           <label class="check"><input type="checkbox" id="genericSuffix"> Include legal suffix (Pvt Ltd, Inc, LLP …)</label>
+          <label class="check"><input type="checkbox" id="genericDescriptors"> Also drop trade words (Systems, Solutions, Group …) — off by default, they are part of the name</label>
           <label class="check">
             <span>Y is treated as</span>
             <select id="genericY" style="width:auto">
@@ -76,6 +77,7 @@
         <p class="hint" id="personalCount">1 name</p>
         <div class="checks">
           <label class="check"><input type="checkbox" id="personalSuffix"> Include legal suffix</label>
+          <label class="check"><input type="checkbox" id="personalDescriptors"> Also drop trade words (Systems, Solutions, Group …)</label>
         </div>
 
         <div class="subhead">People</div>
@@ -131,7 +133,7 @@
       <label class="field"><span class="lbl">Date of birth</span><input type="date" data-f="dob"></label>
     </div>
     <div class="row">
-      <label class="field"><span class="lbl">Time of birth <em>(Chinese hour pillar only)</em></span><input type="time" data-f="time"></label>
+      <label class="field"><span class="lbl">Time of birth <em>(Vedic chart + Chinese hour pillar)</em></span><input type="time" data-f="time"></label>
       <label class="field"><span class="lbl">Gender <em>(Kua number only)</em></span>
         <select data-f="gender">
           <option value="">not supplied — Kua will not be computed</option>

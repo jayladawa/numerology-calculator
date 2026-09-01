@@ -201,7 +201,13 @@ ${esc(steps(num.reductionSteps))}</div>
 function panelVedic(sys) {
   const v = sys.calc;
   const r = sys.ruler;
-  return section('Vedic (Ank Jyotish)', v.reduced, 'unrated', `
+  const b = sys.business;
+
+  const positions = (b.positions || []).map((p) => p.classification === 'silent'
+    ? '<li><em>silent — this source gives no rating for ' + v.reduced + '</em> ' + cite(p.source) + '</li>'
+    : '<li>' + verdict(p.classification) + ' ' + esc(p.note || '') + ' ' + cite(p.source) + '</li>').join('');
+
+  return section('Vedic (Ank Jyotish)', v.reduced, b.classification, `
     <p class="note">${tag('TRADITION')} ${esc(sys.tableChoiceNote)} ${cite(sys.letterTableSource)}</p>
 
     <div class="subhead">Namank, the name number ${tag('FACT')}</div>
@@ -217,9 +223,17 @@ ${esc(steps(v.reductionSteps))}</div>
         : `<p class="hint">Western attribution agrees: ${esc(r.westernPlanet)}.</p>`)
       : '<p>no sourced interpretation available</p>'}
 
-    <div class="subhead">Description ${tag('INTERPRETATION')}</div>
+    <div class="subhead">Commercial suitability of Namank ${v.reduced} ${tag('INTERPRETATION')}</div>
+    <p>${verdict(b.classification)} ${esc(b.text)} ${b.source ? cite(b.source) : ''}</p>
+    ${positions ? `<p class="hint">What each consulted source says:</p><ul class="hint">${positions}</ul>` : ''}
+    ${b.contested ? `<p class="note contested">${tag('INTERPRETATION')} <strong>Contested.</strong> ${esc(b.contestedNote)}</p>` : ''}
+    ${b.singleSourceNote ? `<p class="note">${tag('FACT')} ${esc(b.singleSourceNote)}</p>` : ''}
+    ${b.unratedReason ? `<p class="note">${tag('FACT')} ${esc(b.unratedReason)}</p>` : ''}
+    <p class="note">${tag('FACT')} ${esc(b.strengthWarning)}</p>
+
+    <div class="subhead">Character of the number ${tag('INTERPRETATION')}</div>
     <p>${verdict('unrated')} ${esc(sys.meaning.text)} ${cite(sys.meaning.source)}</p>
-    <p class="note">${tag('FACT')} Ank Jyotish rates a name <em>against a particular person</em>, using the planetary friendship matrix. With no owner supplied there is nothing to rate it against, so this system is unrated here. Use the Personalised tab for a Vedic verdict.</p>
+    <p class="note">${tag('FACT')} This line describes the number, it does not judge it, so it carries no verdict and is excluded from the tally. The rated line is the commercial one above.</p>
 
     <div class="subhead">Inputs this system does not use</div>
     ${notUsedList(sys.notUsed)}
@@ -936,6 +950,7 @@ async function main() {
     if (!parse.names.length) return;
     const options = {
       includeLegalSuffix: $('#genericSuffix').checked,
+      stripDescriptors: $('#genericDescriptors').checked,
       yRule: $('#genericY').value
     };
     const host = $('#genericResult');
@@ -956,7 +971,10 @@ async function main() {
     const parse = parseNameList($('#personalName').value, { limit: BULK_LIMIT });
     if (!parse.names.length) return;
     const people = readPeople();
-    const options = { includeLegalSuffix: $('#personalSuffix').checked };
+    const options = {
+      includeLegalSuffix: $('#personalSuffix').checked,
+      stripDescriptors: $('#personalDescriptors').checked
+    };
     const host = $('#personalResult');
 
     if (parse.names.length === 1) {

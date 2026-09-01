@@ -27,11 +27,22 @@ function collectRecords(node, path, out) {
     return;
   }
   if (Object.prototype.hasOwnProperty.call(node, 'source')) {
-    out.push({ path, source: node.source });
+    out.push({ path, source: node.source, record: node });
   }
   for (const key of Object.keys(node)) {
     collectRecords(node[key], path + '.' + key, out);
   }
+}
+
+/**
+ * A record may carry `source: null` ONLY if it also says, in the data, that it
+ * is deliberately unrated. Silence has to be declared, not merely left blank.
+ */
+function declaresItsOwnSilence(record) {
+  if (!record) return false;
+  return record.classification === 'unrated' ||
+    record.classification === 'silent' ||
+    Boolean(record.unratedReason);
 }
 
 test('the manifest matches the files on disk exactly', () => {
@@ -79,8 +90,13 @@ test('every meaning record in the source-required files carries a non-empty sour
     collectRecords(kb[name], name, found);
     assert.ok(found.length > 0, name + ' produced no source-bearing records');
     for (const rec of found) {
-      assert.ok(rec.source !== '' && rec.source !== null && rec.source !== undefined,
-        'empty source at ' + rec.path);
+      assert.notEqual(rec.source, '', 'empty-string source at ' + rec.path);
+      assert.notEqual(rec.source, undefined, 'missing source at ' + rec.path);
+      if (rec.source === null) {
+        assert.ok(declaresItsOwnSilence(rec.record),
+          'null source at ' + rec.path + ' without an unrated classification or a stated reason. ' +
+          'A gap has to declare itself, not just be left blank.');
+      }
     }
   }
 });
